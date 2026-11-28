@@ -1,0 +1,21 @@
+{
+  "name": "cupula-hierro-naval",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Simulación 3D interactiva de la Cúpula de Hierro Naval (defensa, ataque y ambiente)",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "mc": "node tools/run-mc.mjs",
+    "doc": "node docs/build.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^7.2.0",
+    "vite-plugin-singlefile": "^2.3.0"
+  }
+}

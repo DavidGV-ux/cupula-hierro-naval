@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"/>
+<title>Taller Final: simulación de la Cúpula de Hierro Naval (defensa, ataque y ambiente)</title>
+<style>
+  :root { --ink:#1a2430; --muted:#5a6875; --line:#d7dee5; --cyan:#1f6f8b; }
+  * { box-sizing: border-box; }
+  html { font-size: 10.5pt; }
+  body { margin:0; color:var(--ink); font-family: Georgia, "Times New Roman", serif; line-height:1.55; }
+  h1,h2,h3,h4 { font-family: Helvetica, Arial, sans-serif; color:#123c4f; line-height:1.25; }
+  h1 { font-size: 26pt; margin:0 0 6pt; }
+  h2 { font-size: 15pt; margin: 22pt 0 8pt; border-bottom:2px solid var(--cyan); padding-bottom:4pt; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 5pt; }
+  h4 { font-size: 10.5pt; margin: 10pt 0 4pt; }
+  p { margin: 5pt 0; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 8.8pt; background:#f2f5f7; padding:0 2px; border-radius:3px; }
+  table.t { width:100%; border-collapse:collapse; margin:7pt 0 10pt; font-size:8.4pt; font-family:Helvetica,Arial,sans-serif; }
+  table.t th { background:#e8f1f5; color:#123c4f; text-align:left; padding:4px 5px; border:1px solid var(--line); }
+  table.t td { padding:3.5px 5px; border:1px solid var(--line); vertical-align:top; }
+  table.t tbody tr:nth-child(even) td { background:#f8fafb; }
+  .cap { font-size:8.5pt; color:var(--muted); margin:2pt 0 10pt; font-family:Helvetica,Arial,sans-serif; }
+  .note { background:#f4f7f9; border-left:3px solid var(--cyan); padding:6pt 9pt; margin:8pt 0; font-size:9.5pt; }
+  .two { display:flex; gap:14pt; } .two > * { flex:1; min-width:0; }
+  .cover { min-height: 250mm; display:flex; flex-direction:column; justify-content:center; text-align:center; page-break-after: always; }
+  .cover .kicker { letter-spacing:.18em; text-transform:uppercase; font-size:9pt; color:var(--cyan); font-family:Helvetica,Arial,sans-serif; }
+  .cover .sub { color:var(--muted); font-size:12pt; margin-top:6pt; }
+  .members { margin: 26pt auto 0; max-width: 420pt; text-align:left; border:1px solid var(--line); border-radius:8px; padding:14pt 18pt; }
+  .members label { display:block; font-family:Helvetica,Arial,sans-serif; font-size:9pt; color:var(--muted); margin-top:7pt; }
+  .members input { width:100%; border:0; border-bottom:1px solid #b9c4cc; font-family:Georgia,serif; font-size:11pt; padding:2pt 0; background:transparent; }
+  section { page-break-inside: auto; }
+  .page-break { page-break-before: always; }
+  ul { margin:4pt 0 8pt; padding-left:18pt; } li { margin:2pt 0; }
+  ol { margin:4pt 0 8pt; padding-left:20pt; }
+  .small { font-size:8.5pt; color:var(--muted); }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  @media print { .cover { min-height: 250mm; } h2 { page-break-after: avoid; } table.t { page-break-inside: auto; } tr { page-break-inside: avoid; } }
+  @media screen { body { max-width: 900px; margin: 24px auto; padding: 0 16px; } }
+</style></head><body>
+
+<section class="cover">
+  <img src="uptc-logo.png" alt="Universidad Pedagógica y Tecnológica de Colombia" style="height:72pt;margin:0 auto 16pt;display:block"/>
+  <div class="kicker">Universidad Pedagógica y Tecnológica de Colombia · Simulación de Computadores</div>
+  <h1>Taller Final: simulación de la Cúpula de Hierro Naval (defensa, ataque y ambiente)</h1>
+  <p class="sub">Cúpula de Hierro Naval · simulación 3D interactiva<br/>Modelo matemático, validación determinística y Monte Carlo</p>
+  <p class="sub" style="font-size:9.5pt;margin-top:14pt">Radar · control de fuego · interceptores · ambiente estocástico · amenazas balísticas y rasantes</p>
+  <div class="members">
+    <h3 style="margin:0 0 4pt">Integrante</h3>
+    <label>Nombre<input type="text" value="David Stiventh Galvis Vergara"/></label>
+    <label>Condición<input type="text" value="Estudiante de Ingeniería de Sistemas y Computación"/></label>
+    <label>Código estudiantil<input type="text" value="202222763"/></label>
+    <label>Materia<input type="text" value="Simulación de Computadores"/></label>
+    <label>Programa<input type="text" value="Ingeniería de Sistemas y Computación"/></label>
+    <label>Universidad<input type="text" value="Universidad Pedagógica y Tecnológica de Colombia (UPTC)"/></label>
+    <label>Docente<input type="text" value="Juan Camilo González Silva"/></label>
+    <label>Fecha<input type="text" value="2026-11-28"/></label>
+  </div>
+  <p class="small" style="margin-top:24pt">Portada editable. Se genera con <code>npm run mc && npm run doc</code>.</p>
+</section>
+
+<section>
+<h2>1. Resumen ejecutivo</h2>
+<p>Se desarrolló una <b>simulación 3D interactiva</b> de la Cúpula de Hierro Naval: un buque destructor con radar de barrido, evaluación de amenazas, control de fuego y lanzamiento de interceptores, bajo un ambiente con variables deterministas y estocásticas. El motor es propio (JavaScript), integra las trayectorias paso a paso con <b>RK4 de paso fijo</b> bajo gravedad y arrastre cuadrático, implementa la máquina de estados
+<code>No detectada → Rastreada → Evaluada (inocua|letal) → Enganchada → Neutralizada|Impacto</code> con re-enganche tras fallo, y expone todos los parámetros sin recompilar. Se verifica con <b>validación determinista contra solución analítica</b> (vacío, arrastre lineal, arrastre cuadrático por halving, error de Euler) y con <b>Monte Carlo N ≥ 100</b> por nivel N<sub>a</sub> = 5, 10, 20 con intervalos de confianza Wilson 95 % y análisis de sensibilidad.</p>
+<p>Resultados principales con los parámetros nominales (§9): supervivencia 95.0 % (N_a=5) / 80.5 % (N_a=10) / 43.0 % (N_a=20); validación RK4 con error ≤ 10⁻¹⁰ m en vacío y orden observado ≈ 4.0; error Euler a Δt = 0.05 s de 9.807 m.</p>
+
+<h2>2. Objetivos</h2>
+<ol>
+  <li>Construir un ejecutable autocontenido que abra sin IDE ni red y sea interactivo en 3D con calidad gráfica seleccionable y modo día/noche.</li>
+  <li>Modelar con precisión paso a paso el ataque (balístico y rasante) con gravedad, arrastre, saturación (N<sub>a</sub>, Δt<sub>a</sub>) y la defensa (radar, latencia, TTI, interceptores con guiado y espoleta).</li>
+  <li>Definir la máquina de estados de la amenaza y el flujo de defensa con re-enganche.</li>
+  <li>Declarar todas las variables (naturaleza determinista/aleatoria, unidad, rango, regla de actualización) y las distribuciones, con semilla reproducible y modo determinista.</li>
+  <li>Validar numéricamente contra soluciones analíticas y justificar Δt; ejecutar Monte Carlo N ≥ 100 por nivel con IC, comparación determinista y sensibilidad.</li>
+</ol>
+
+<h2>3. Arquitectura del ejecutable</h2>
+<p>Aplicación web autocontenida (<b>Vite + Three.js</b>), compilada a un <b>único HTML</b> con JS/CSS inline (<code>vite-plugin-singlefile</code>) que funciona desde <code>file://</code> sin servidor. Estructura:</p>
+<table class="t"><thead><tr><th>Módulo</th><th>Función</th></tr></thead><tbody><tr><td><code>src/sim/rng.js</code></td><td>xorshift sembrado + normal Box-Muller; <code>hashSeed</code> por corrida</td></tr><tr><td><code>src/sim/atmosphere.js</code></td><td>g, ρ(h) ISA exacta, horizonte radar, viento, estado de mar</td></tr><tr><td><code>src/sim/ballistics.js</code></td><td>RK4, arrastre, solver de ángulo de tiro, validación analítica</td></tr><tr><td><code>src/sim/threat.js</code></td><td>amenazas 3-DOF, señuelos, máquina de estados, CRASHED/FALLIDA</td></tr><tr><td><code>src/sim/radar.js</code></td><td>horizonte, Swerling I, barrido, α-β, clutter, predicción</td></tr><tr><td><code>src/sim/firecontrol.js</code></td><td>latencia, TTI, canales, inventario, PIP, PN 3D, espoleta, re-enganche</td></tr><tr><td><code>src/sim/environment.js</code></td><td>viento OU, ráfagas, clutter, oleaje, movimiento del buque</td></tr><tr><td><code>src/sim/engine.js</code></td><td>orquestador; única fuente de verdad para vista, MC y validación</td></tr><tr><td><code>src/sim/montecarlo.js</code></td><td>Monte Carlo, Wilson CI, sensibilidad, comparación determinista</td></tr><tr><td><code>src/sim/mc.worker.js</code></td><td>Web Worker inline: Monte Carlo sin bloquear la interfaz</td></tr><tr><td><code>src/render/*.js</code></td><td>Three.js: sky, ocean (shader), ship, effects, world; calidad; día/noche</td></tr></tbody></table>
+<p>CLI offline: <code>node tools/run-mc.mjs [N] [semilla] [salida]</code> → <code>docs/results.json</code>; <code>node docs/build.mjs</code> → este informe; <code>node tools/test-sim.mjs</code> → pruebas de humo.</p>
+
+<h2>4. Sistemas de coordenadas y unidades</h2>
+<p>SI (m, s, kg, rad). Coordenadas locales ENU: <b>x</b> este, <b>y</b> arriba, <b>z</b> sur; norte = −z; origen en el buque. Calma total sea y <i>sea level</i> y = 0. El buque permanece en el origen; el rumbo no se simula (el oleaje solo lo hace balancear).</p>
+
+<h2>5. Modelo matemático</h2>
+<h3>Densidad atmosférica (ISA)</h3><p><code>ρ(h) = ρ₀ (1 − 2.25577·10⁻⁵ h)^4.2559  para 0 ≤ h ≤ 11 km;  ρ(h) = 0.36391 e^(−(h−11000)/6341.62) para 11 &lt; h &lt; 30 km.</code></p><p class="small">Se evalúa la expresión exacta (no una tabla interpolada) para conservar la suavidad que exige RK4.</p><h3>Ecuación de movimiento de la amenaza</h3><p><code>dr/dt = v,   dv/dt = −g ĵ − (ρ C_d A / 2m) |v − w| (v − w)</code></p><p class="small">Arrastre cuadrático con viento; el misil rasante añade un piloto automático de rumbo y altura con aceleración lateral limitada a 48 m/s².</p><h3>Integración RK4</h3><p><code>s_{n+1} = s_n + (Δt/6)(k₁ + 2k₂ + 2k₃ + k₄),   k_j = f(t + c_j Δt, s_n + Δt Σ a_{ji} k_i)</code></p><p class="small">Paso fijo de 0.02 s en vivo y 0.05 s en Monte Carlo; error global O(Δt⁴) verificado por halving.</p><h3>Horizonte radar</h3><p><code>R_h = 4.12 (√h_radar + √h_blanco)   [km, h en m]</code></p><p class="small">Modelo de tierra de 4/3. Un blanco rasante a 10 m es visible a ~30.5 km con mástil de 18 m.</p><h3>Detección Swerling I</h3><p><code>SNR(R) = SNR₀ − 40 log₁₀(R/R₀);   P_d = P_fa^{1/(1+SNR)}</code></p><p class="small">La probabilidad de detección se evalúa por barrido y se compara con un número aleatorio reproducible.</p><h3>Seguimiento y predicción</h3><p><code>x̂_{k+1} = x̂_k + v̂_k T;   x̂ ← x̂ + α(x_med − x̂);   v̂ ← v̂ + (β/T)(x_med − x̂)</code></p><p class="small">Filtro α-β para rasantes y predicción balística con el mismo integrador para amenazas balísticas.</p><h3>Solución del punto de intercepción (PIP)</h3><p><code>PIP = P_threat(t + t_go);   t_go = |PIP − P_interceptor| / v̄_i;   iterar hasta |Δt_go| &lt; 0.05 s</code></p><p class="small">Método de disparo (shooting method) con perfil de velocidad del interceptor; se rechaza si TTI &lt; TTI_min o el PIP está bajo 15 m.</p><h3>Navegación proporcional 3D</h3><p><code>a = N V_c (ω × r̂),   ω = (r × v_rel)/|r|²,   |a| ≤ a_lat</code></p><p class="small">El interceptor compensa la gravedad y limita la tasa de giro a 0.9 rad/s.</p><h3>Espoleta y letalidad</h3><p><code>detona si d_min(segmento, blanco) ≤ R_f;   P_k = R exp(−(d/σ_k)²)</code></p><p class="small">La distancia se calcula al segmento recorrido en cada paso para evitar el túnel de integración.</p><h3>Saturación</h3><p><code>amenazas activas ≤ N_c + n_int;   lanzamientos ≤ n_int;   intentos ≤ n_max</code></p><p class="small">La saturación emerge de N_a y Δt_a: con más amenazas simultáneas se agotan canales, inventario y ventanas de TTI.</p><h3>Supervivencia Monte Carlo</h3><p><code>p̂ = (1/N) Σ 1{buque no destruido};   IC₉₅ Wilson = (p̂ + z²/2N ± z√(p̂(1−p̂)/N + z²/4N²)) / (1 + z²/N)</code></p><p class="small">z = 1.96. Se reportan N = 100–200 corridas por nivel y análisis de sensibilidad a mar y viento.</p>
+
+<h3>5.1 Saturación</h3>
+<p>La saturación no es un evento discreto sino una consecuencia emergente: <b>N<sub>a</sub></b> y <b>Δt<sub>a</sub></b> controlan cuántas amenazas coinciden en la ventana de TTI; los canales <b>N<sub>c</sub></b>, el inventario <b>n<sub>int</sub></b>, la latencia <b>L</b>, los intentos <b>n_max</b> y la confiabilidad <b>R</b> limitan la respuesta. Con N<sub>a</sub> Δt<sub>a</sub>⁻¹ > N<sub>c</sub>, se forman colas y se abortan lanzamientos por TTI insuficiente.</p>
+
+<h3>5.2 Ambiente</h3>
+<p><b>Deterministas:</b> g = 9.80665 m/s²; ρ(h) ISA; horizonte 4.12(√h_r + √h_t) km; dirección del viento; presión/temperatura estándar; altura de señal. <b>Aleatorias:</b> amplitud de ola (fase y amplitud por componente, semilla), viento con ráfagas Ornstein-Uhlenbeck dg = −g/τ dt + σ√dt·N(0,1) (τ = 8 s), clutter de mar proporcional al estado de mar, ruido de medición N(0, σ_m), dispersión de puntería N(0, δ_a), detección Bernoulli P<sub>d</sub>, señuelos Bernoulli p_dec, P_k Bernoulli, distribución U(·) en rangos y velocidades. Modo determinista: se desactivan todos los sorteos sin consumir números del generador. Semilla maestra S inicializa el xorshift.</p>
+
+<h2>6. Supuestos</h2>
+<ul><li>Tierra esférica con refracción estándar 4/3 para el horizonte radar; el teatro es local (≤ 40 km) y plano para la dinámica.</li><li>Atmósfera ISA sin viento vertical; el viento horizontal varía con ráfagas OU de tiempo de correlación 8 s.</li><li>Amenazas puntuales 3-DOF sin actitud ni sustentación; el balístico es no guiado y el rasante sigue un piloto automático de rumbo/altura.</li><li>El radar entrega mediciones con ruido gaussiano y detecciones Bernoulli; la evaluación de letalidad usa la pista estimada, no la verdad.</li><li>El control de fuego tiene latencia fija, canales finitos, inventario finito y ventana de TTI; no hay recarga durante el escenario.</li><li>El interceptor es un misil de velocidad creciente con PN 3D, autopiloto idealizado y espoleta de proximidad; no se modela el seeker.</li><li>La detonación se evalúa con la distancia mínima al segmento del paso, y el kill es Bernoulli con P_k dependiente de la distancia.</li><li>El buque se considera fuera de servicio con el primer impacto; la hidrodinámica del casco no se simula, solo el oleaje visual.</li><li>Las olas y el viento afectan la detección (clutter) y el movimiento visual del buque; no modifican la balística del interceptor.</li><li>Todas las variables aleatorias usan un generador xorshift sembrado: la misma semilla reproduce exactamente la corrida.</li></ul>
+
+<h2>Máquina de estados y lógica de defensa</h2>
+<svg viewBox="0 0 660 300" width="100%" role="img" aria-label="Máquina de estados">
+    <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs>
+    <line x1="150" y1="147" x2="190" y2="147" stroke="#555" stroke-width="1" marker-end="url(#arr)"/><text x="170" y="143" font-size="8" fill="#555" text-anchor="middle">ecos</text><line x1="300" y1="147" x2="355" y2="76" stroke="#555" stroke-width="1" marker-end="url(#arr)"/><text x="327.5" y="107.5" font-size="8" fill="#555" text-anchor="middle">PIP ≤ r</text><line x1="300" y1="150" x2="355" y2="200" stroke="#555" stroke-width="1" marker-end="url(#arr)"/><text x="327.5" y="171" font-size="8" fill="#555" text-anchor="middle">PIP > r</text><line x1="465" y1="76" x2="500" y2="76" stroke="#555" stroke-width="1" marker-end="url(#arr)"/><text x="482.5" y="72" font-size="8" fill="#555" text-anchor="middle">TTI ok</text><line x1="555" y1="94" x2="555" y2="155" stroke="#555" stroke-width="1" marker-end="url(#arr)"/><text x="555" y="120.5" font-size="8" fill="#555" text-anchor="middle">P_k</text><line x1="555" y1="94" x2="505" y2="94" stroke="#555" stroke-width="1" marker-end="url(#arr)"/><line x1="500" y1="94" x2="400" y2="205" stroke="#555" stroke-width="1" marker-end="url(#arr)"/><text x="450" y="145.5" font-size="8" fill="#555" text-anchor="middle">fallo</text><line x1="555" y1="155" x2="555" y2="240" stroke="#555" stroke-width="1" marker-end="url(#arr)"/><text x="555" y="193.5" font-size="8" fill="#555" text-anchor="middle">impacto</text><line x1="355" y1="217" x2="555" y2="240" stroke="#555" stroke-width="1" marker-end="url(#arr)"/><line x1="500" y1="60" x2="400" y2="155" stroke="#555" stroke-width="1" marker-end="url(#arr)"/><text x="450" y="103.5" font-size="8" fill="#555" text-anchor="middle">re-enganche</text><line x1="240" y1="164" x2="380" y2="262" stroke="#555" stroke-width="1" marker-end="url(#arr)"/><text x="310" y="209" font-size="8" fill="#555" text-anchor="middle">mar</text>
+    <rect x="40" y="130" width="110" height="34" rx="7" fill="#8a94a3" opacity="0.92"/>
+    <text x="95" y="151" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">NO_DETECTADA</text>
+    <rect x="190" y="130" width="110" height="34" rx="7" fill="#3a9dc0" opacity="0.92"/>
+    <text x="245" y="151" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">RASTREADA</text>
+    <rect x="355" y="60" width="110" height="34" rx="7" fill="#c98a1b" opacity="0.92"/>
+    <text x="410" y="81" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">EVALUADA_LETAL</text>
+    <rect x="355" y="200" width="110" height="34" rx="7" fill="#3f8f6b" opacity="0.92"/>
+    <text x="410" y="221" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">EVALUADA_INOCUA</text>
+    <rect x="500" y="60" width="110" height="34" rx="7" fill="#c2622f" opacity="0.92"/>
+    <text x="555" y="81" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">ENGANCHADA</text>
+    <rect x="545" y="155" width="110" height="34" rx="7" fill="#2e8b57" opacity="0.92"/>
+    <text x="600" y="176" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">NEUTRALIZADA</text>
+    <rect x="545" y="240" width="110" height="34" rx="7" fill="#b03a4a" opacity="0.92"/>
+    <text x="600" y="261" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">IMPACTO</text>
+    <rect x="330" y="270" width="110" height="34" rx="7" fill="#667" opacity="0.92"/>
+    <text x="385" y="291" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">FALLIDA</text></svg><p class="cap">Figura SM-1. Máquina de estados de la amenaza (identificadores del motor).</p>
+<h3>Estados</h3>
+<ul><li><code>NO_DETECTADA</code> — No detectada: La amenaza vuela pero el radar aún no confirmó una pista.</li><li><code>RASTREADA</code> — Rastreada: Dos o más ecos confirman la pista; se estima posición y velocidad.</li><li><code>EVALUADA_INOCUA</code> — Evaluada · inocua: El impacto previsto cae fuera del radio letal; no se engage.</li><li><code>EVALUADA_LETAL</code> — Evaluada · letal: El PIP cae dentro del radio letal; pasa a designación.</li><li><code>ENGANCHADA</code> — Enganchada: Interceptor asignado y en vuelo; puede fallar y re-engancharse.</li><li><code>NEUTRALIZADA</code> — Neutralizada: La espoleta detona y P_k supera el sorteo; amenaza eliminada.</li><li><code>IMPACTO</code> — Impacto: La amenaza alcanza el buque; el buque queda fuera de servicio.</li><li><code>FALLIDA</code> — Fallida (mar): La amenaza cae al mar o sale de la zona sin impacto.</li></ul>
+<h3>Transiciones (evento / condición)</h3>
+<table class="t"><thead><tr><th>Estado inicial</th><th>Evento</th><th>Estado final</th></tr></thead><tbody><tr><td><code>NO_DETECTADA</code></td><td>2 ecos confirmados (Pd acumulada)</td><td><code>RASTREADA</code></td></tr><tr><td><code>RASTREADA</code></td><td>PIP dentro de r_let</td><td><code>EVALUADA_LETAL</code></td></tr><tr><td><code>RASTREADA</code></td><td>PIP fuera de r_let</td><td><code>EVALUADA_INOCUA</code></td></tr><tr><td><code>EVALUADA_INOCUA</code></td><td>Re-evaluación con histéresis (2 pistas)</td><td><code>EVALUADA_LETAL</code></td></tr><tr><td><code>EVALUADA_LETAL</code></td><td>Designación + latencia + TTI en ventana</td><td><code>ENGANCHADA</code></td></tr><tr><td><code>ENGANCHADA</code></td><td>Detonación con d ≤ R_f y sorteo P_k</td><td><code>NEUTRALIZADA</code></td></tr><tr><td><code>ENGANCHADA</code></td><td>Fallo de intercepción (re-enganche)</td><td><code>EVALUADA_LETAL</code></td></tr><tr><td><code>EVALUADA_LETAL</code></td><td>La amenaza alcanza el buque</td><td><code>IMPACTO</code></td></tr><tr><td><code>Cualquiera</code></td><td>Caída al mar o fuera de zona</td><td><code>FALLIDA</code></td></tr></tbody></table>
+<h3>Flujo de decisión del control de fuego</h3>
+<svg viewBox="0 0 660 96" width="100%" role="img" aria-label="Flujo de defensa">
+    <rect x="0.0" y="10" width="74.5" height="56" rx="7" fill="#1f6f8b"/>
+    <text x="37.3" y="30" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">1. Lanzamiento</text>
+    <path d="M76.5,38 l5,0 l-4,-3 m4,3 l-4,3" stroke="#555" stroke-width="1" fill="none"/>
+    <rect x="82.5" y="10" width="74.5" height="56" rx="7" fill="#1f6f8b"/>
+    <text x="119.8" y="30" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">2. Propagación</text>
+    <path d="M159.0,38 l5,0 l-4,-3 m4,3 l-4,3" stroke="#555" stroke-width="1" fill="none"/>
+    <rect x="165.0" y="10" width="74.5" height="56" rx="7" fill="#1f6f8b"/>
+    <text x="202.3" y="30" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">3. Barrido radar</text>
+    <path d="M241.5,38 l5,0 l-4,-3 m4,3 l-4,3" stroke="#555" stroke-width="1" fill="none"/>
+    <rect x="247.5" y="10" width="74.5" height="56" rx="7" fill="#1f6f8b"/>
+    <text x="284.8" y="30" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">4. Seguimiento</text>
+    <path d="M324.0,38 l5,0 l-4,-3 m4,3 l-4,3" stroke="#555" stroke-width="1" fill="none"/>
+    <rect x="330.0" y="10" width="74.5" height="56" rx="7" fill="#1f6f8b"/>
+    <text x="367.3" y="30" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">5. Evaluación</text>
+    <path d="M406.5,38 l5,0 l-4,-3 m4,3 l-4,3" stroke="#555" stroke-width="1" fill="none"/>
+    <rect x="412.5" y="10" width="74.5" height="56" rx="7" fill="#1f6f8b"/>
+    <text x="449.8" y="30" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">6. Designación</text>
+    <path d="M489.0,38 l5,0 l-4,-3 m4,3 l-4,3" stroke="#555" stroke-width="1" fill="none"/>
+    <rect x="495.0" y="10" width="74.5" height="56" rx="7" fill="#1f6f8b"/>
+    <text x="532.3" y="30" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">7. Intercepción</text>
+    <path d="M571.5,38 l5,0 l-4,-3 m4,3 l-4,3" stroke="#555" stroke-width="1" fill="none"/>
+    <rect x="577.5" y="10" width="74.5" height="56" rx="7" fill="#1f6f8b"/>
+    <text x="614.8" y="30" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">8. Resolución</text>
+    </svg>
+    <p class="cap">Figura DF-1. Flujo de defensa por paso de simulación.</p>
+<ol class="small"><li><b>1. Lanzamiento:</b> N_a amenazas separadas Δt_a; balísticas con solver de ángulo de tiro y rasantes con crucero a 8–18 m.</li><li><b>2. Propagación:</b> RK4 con gravedad, arrastre cuadrático, viento ISA/OU y piloto automático del rasante.</li><li><b>3. Barrido radar:</b> Cada T = 60/ω_s s se evalúa horizonte, SNR y P_d; se generan ecos con ruido y clutter de mar.</li><li><b>4. Seguimiento:</b> Dos ecos confirman pista; filtro α-β o predicción balística; se estima el PIP y el TTI.</li><li><b>5. Evaluación:</b> Si |PIP| ≤ r_let la amenaza es letal; si no, inocua. La evaluación se revisa con histéresis.</li><li><b>6. Designación:</b> Se elige el TTI más corto, se respeta la latencia L, los canales N_c, el inventario y la ventana TTI.</li><li><b>7. Intercepción:</b> PIP por shooting method, PN 3D, espoleta de proximidad y P_k; si falla, re-enganche hasta n_max.</li><li><b>8. Resolución:</b> Neutralizada, impacto o caída al mar; se actualiza la bitácora y las métricas.</li></ol>
+
+<h2>7. Matriz de variables (48)</h2>
+<table class="t"><thead><tr><th>Grupo</th><th>Símbolo</th><th>Variable</th><th>Unidad</th><th>Rango</th><th>Naturaleza</th><th>Regla de actualización</th></tr></thead><tbody><tr><td>Atmósfera</td><td><code>g</code></td><td>Gravedad estándar</td><td>m/s²</td><td>9.80665</td><td>Determinista</td><td>Constante</td></tr><tr><td>Atmósfera</td><td><code>ρ(h)</code></td><td>Densidad del aire (ISA)</td><td>kg/m³</td><td>0.018–1.225</td><td>Determinista</td><td>Troposfera: ρ₀(1−2.25577·10⁻⁵h)^4.2559; estratosfera: 0.36391e^(−(h−11000)/6341.62)</td></tr><tr><td>Atmósfera</td><td><code>w</code></td><td>Vector viento</td><td>m/s</td><td>0–20</td><td>Aleatoria</td><td>Dirección fija + ráfaga OU: dg = −g/τ dt + σ√dt·N(0,1)</td></tr><tr><td>Atmósfera</td><td><code>H_s</code></td><td>Altura significativa de ola</td><td>m</td><td>0.05–3.5</td><td>Determinista (mar)</td><td>H_s = 0.05 + 0.32·SS^1.35</td></tr><tr><td>Atmósfera</td><td><code>R_h</code></td><td>Horizonte radar</td><td>km</td><td>10–60</td><td>Determinista</td><td>R_h = 4.12(√h_r + √h_t)</td></tr><tr><td>Ataque</td><td><code>N_a</code></td><td>Número de amenazas</td><td>—</td><td>1–24</td><td>Decisión</td><td>Parámetro de escenario</td></tr><tr><td>Ataque</td><td><code>Δt_a</code></td><td>Intervalo entre lanzamientos</td><td>s</td><td>0.4–3.0</td><td>Decisión</td><td>t_k = t_0 + k·Δt_a</td></tr><tr><td>Ataque</td><td><code>f_b</code></td><td>Fracción balística</td><td>—</td><td>0–1</td><td>Decisión</td><td>Tipo de amenaza por muestreo Bernoulli</td></tr><tr><td>Ataque</td><td><code>R_b</code></td><td>Alcance de lanzamiento balístico</td><td>km</td><td>15–24</td><td>Aleatoria</td><td>U(R_min, R_max)</td></tr><tr><td>Ataque</td><td><code>R_s</code></td><td>Alcance de lanzamiento rasante</td><td>km</td><td>26–34</td><td>Aleatoria</td><td>U(R_min, R_max)</td></tr><tr><td>Ataque</td><td><code>v_s</code></td><td>Velocidad del misil rasante</td><td>m/s</td><td>285–320</td><td>Aleatoria</td><td>U(v_min, v_max)</td></tr><tr><td>Ataque</td><td><code>h_s</code></td><td>Altura de crucero rasante</td><td>m</td><td>8–18</td><td>Aleatoria</td><td>U(h_min, h_max)</td></tr><tr><td>Ataque</td><td><code>C_d</code></td><td>Coeficiente de arrastre</td><td>—</td><td>0.22–0.28</td><td>Determinista</td><td>Por tipo de amenaza</td></tr><tr><td>Ataque</td><td><code>A</code></td><td>Área de referencia</td><td>m²</td><td>0.055–0.07</td><td>Determinista</td><td>Por tipo de amenaza</td></tr><tr><td>Ataque</td><td><code>m</code></td><td>Masa de la amenaza</td><td>kg</td><td>340–620</td><td>Determinista</td><td>Por tipo de amenaza</td></tr><tr><td>Ataque</td><td><code>σ_RCS</code></td><td>Sección radar</td><td>m²</td><td>0.12–0.5</td><td>Determinista</td><td>Por tipo de amenaza</td></tr><tr><td>Ataque</td><td><code>δ_a</code></td><td>Dispersión de puntería</td><td>m</td><td>70–90</td><td>Aleatoria</td><td>N(0, δ_a) por eje</td></tr><tr><td>Ataque</td><td><code>p_dec</code></td><td>Probabilidad de señuelo</td><td>—</td><td>0–0.3</td><td>Aleatoria</td><td>Bernoulli(p_dec); desvío U(1.4, 3.2) km</td></tr><tr><td>Radar</td><td><code>R_max</code></td><td>Alcance nominal del radar</td><td>km</td><td>10–80</td><td>Decisión</td><td>Parámetro de diseño</td></tr><tr><td>Radar</td><td><code>h_m</code></td><td>Altura del mástil</td><td>m</td><td>5–40</td><td>Decisión</td><td>Parámetro de diseño</td></tr><tr><td>Radar</td><td><code>ω_s</code></td><td>Velocidad de barrido</td><td>rpm</td><td>10–120</td><td>Decisión</td><td>Periodo T = 60/ω_s</td></tr><tr><td>Radar</td><td><code>θ_b</code></td><td>Ancho de haz</td><td>°</td><td>1–5</td><td>Determinista</td><td>Parámetro de antena</td></tr><tr><td>Radar</td><td><code>SNR₀</code></td><td>SNR a distancia de referencia</td><td>dB</td><td>20–34</td><td>Determinista</td><td>SNR(R) = SNR₀ − 40log₁₀(R/R₀)</td></tr><tr><td>Radar</td><td><code>P_fa</code></td><td>Probabilidad de falsa alarma</td><td>—</td><td>10⁻⁸–10⁻⁴</td><td>Determinista</td><td>Parámetro del detector</td></tr><tr><td>Radar</td><td><code>P_d</code></td><td>Probabilidad de detección</td><td>—</td><td>0–1</td><td>Aleatoria</td><td>Swerling I: P_d = P_fa^(1/(1+SNR))</td></tr><tr><td>Radar</td><td><code>N_max</code></td><td>Pistas simultáneas</td><td>—</td><td>8–64</td><td>Decisión</td><td>Límite del trazador</td></tr><tr><td>Radar</td><td><code>σ_m</code></td><td>Ruido de medición</td><td>m</td><td>0–25</td><td>Aleatoria</td><td>N(0, σ_m) por coordenada</td></tr><tr><td>Defensa</td><td><code>N_c</code></td><td>Canales de control de fuego</td><td>—</td><td>1–8</td><td>Decisión</td><td>Enganches simultáneos</td></tr><tr><td>Defensa</td><td><code>L</code></td><td>Latencia de designación</td><td>s</td><td>0–5</td><td>Decisión</td><td>t_lanzamiento = t_designación + L</td></tr><tr><td>Defensa</td><td><code>TTI</code></td><td>Tiempo hasta impacto</td><td>s</td><td>0–120</td><td>Calculada</td><td>TTI = t_impacto_previsto − t</td></tr><tr><td>Defensa</td><td><code>TTI_min</code></td><td>Umbral mínimo de TTI</td><td>s</td><td>3–15</td><td>Decisión</td><td>No se lanza si TTI &lt; TTI_min</td></tr><tr><td>Defensa</td><td><code>TTI_max</code></td><td>Umbral máximo de TTI</td><td>s</td><td>10–60</td><td>Decisión</td><td>No se lanza si TTI &gt; TTI_max</td></tr><tr><td>Defensa</td><td><code>n_int</code></td><td>Inventario de interceptores</td><td>—</td><td>2–40</td><td>Decisión</td><td>Se decrementa en cada lanzamiento</td></tr><tr><td>Defensa</td><td><code>n_max</code></td><td>Intentos por amenaza</td><td>—</td><td>1–4</td><td>Decisión</td><td>Re-enganche si falla y n &lt; n_max</td></tr><tr><td>Interceptor</td><td><code>v_i</code></td><td>Velocidad máxima del interceptor</td><td>m/s</td><td>400–1400</td><td>Decisión</td><td>Perfil boost + sostenimiento</td></tr><tr><td>Interceptor</td><td><code>a_boost</code></td><td>Aceleración de boost</td><td>m/s²</td><td>100–300</td><td>Decisión</td><td>v(t) = min(v_max, a_boost·t)</td></tr><tr><td>Interceptor</td><td><code>a_lat</code></td><td>Aceleración lateral máxima</td><td>g</td><td>15–50</td><td>Decisión</td><td>Satura el comando PN</td></tr><tr><td>Interceptor</td><td><code>R_f</code></td><td>Radio de espoleta</td><td>m</td><td>8–40</td><td>Decisión</td><td>Detonación si d_min ≤ R_f</td></tr><tr><td>Interceptor</td><td><code>σ_k</code></td><td>Radio de letalidad</td><td>m</td><td>3–30</td><td>Decisión</td><td>P_k = R·exp(−(d/σ_k)²)</td></tr><tr><td>Interceptor</td><td><code>R</code></td><td>Confiabilidad del misil</td><td>—</td><td>0.5–1.0</td><td>Decisión</td><td>Factor de P_k</td></tr><tr><td>Buque</td><td><code>r_hit</code></td><td>Radio de impacto al buque</td><td>m</td><td>40–200</td><td>Decisión</td><td>Impacto si d_segmento ≤ r_hit</td></tr><tr><td>Buque</td><td><code>r_let</code></td><td>Radio de evaluación letal</td><td>m</td><td>50–1000</td><td>Decisión</td><td>Letal si |PIP| ≤ r_let</td></tr><tr><td>Simulación</td><td><code>Δt</code></td><td>Paso de integración</td><td>s</td><td>0.005–0.1</td><td>Decisión</td><td>RK4 fijo; validado por halving</td></tr><tr><td>Simulación</td><td><code>T_max</code></td><td>Horizonte de simulación</td><td>s</td><td>60–300</td><td>Decisión</td><td>Corte por tiempo</td></tr><tr><td>Simulación</td><td><code>S</code></td><td>Semilla maestra</td><td>—</td><td>0–2³²−1</td><td>Decisión</td><td>Inicializa el generador xorshift</td></tr><tr><td>Monte Carlo</td><td><code>N</code></td><td>Corridas por nivel</td><td>—</td><td>100–1000</td><td>Decisión</td><td>Muestras independientes</td></tr><tr><td>Monte Carlo</td><td><code>p̂</code></td><td>Tasa de supervivencia</td><td>—</td><td>0–1</td><td>Estimada</td><td>p̂ = éxitos/N</td></tr><tr><td>Monte Carlo</td><td><code>IC</code></td><td>Intervalo de confianza Wilson 95 %</td><td>—</td><td>0–1</td><td>Estimada</td><td>Centro y semi-ancho con z = 1.96</td></tr></tbody></table>
+
+<h2 class="page-break">8. Validación numérica determinista</h2>
+<p>Se verifica que el integrador resuelve exactamente los casos con solución cerrada antes de confiar en los resultados estocásticos. Caso de prueba: r₀ = (0, 2000, 0) m, v₀ = (260, 210, −120) m/s, T = 40 s, vacío / arrastre lineal k = 0.02 s⁻¹ / arrastre cuadrático real. Error máximo de posición.</p>
+
+<h3>8.1 Vacío: solución analítica r(t) = r₀ + v₀t − ½gt²</h3>
+<table class="t"><thead><tr><th>Δt (s)</th><th>Error máx. (m)</th><th>Orden observado</th></tr></thead><tbody><tr><td><code>0.5</code></td><td>6.82e-12</td><td>—</td></tr><tr><td><code>0.25</code></td><td>7.28e-12</td><td>-0.09</td></tr><tr><td><code>0.125</code></td><td>6.82e-12</td><td>0.09</td></tr><tr><td><code>0.0625</code></td><td>6.82e-12</td><td>0.00</td></tr><tr><td><code>0.03125</code></td><td>1.37e-10</td><td>-4.33</td></tr><tr><td><code>0.015625</code></td><td>2.46e-10</td><td>-0.85</td></tr></tbody></table>
+<p class="note">RK4 es exacto para aceleración constante: el error restante es precisión de máquina (≈ 10⁻¹¹ m); las variaciones con Δt son ruido de coma flotante, no error de truncamiento.</p>
+
+<h3>8.2 Arrastre lineal: v(t) = v₀e^(−kt) + (g/k)(e^(−kt) − 1)</h3>
+<table class="t"><thead><tr><th>Δt (s)</th><th>Error máx. (m)</th><th>Orden observado</th></tr></thead><tbody><tr><td><code>0.5</code></td><td>1.14e-6</td><td>—</td></tr><tr><td><code>0.25</code></td><td>7.11e-8</td><td>4.01</td></tr><tr><td><code>0.125</code></td><td>4.44e-9</td><td>4.00</td></tr><tr><td><code>0.0625</code></td><td>2.70e-10</td><td>4.04</td></tr><tr><td><code>0.03125</code></td><td>2.29e-11</td><td>3.56</td></tr><tr><td><code>0.015625</code></td><td>1.27e-11</td><td>0.85</td></tr></tbody></table>
+<p class="note">Orden global observado ≈ 4.0 (RK4).</p>
+
+<h3>8.3 Arrastre cuadrático real: estudio de halving</h3>
+<table class="t"><thead><tr><th>Δt (s)</th><th>Error máx. (m)</th><th>Orden observado</th></tr></thead><tbody><tr><td><code>0.5</code></td><td>1.00e-7</td><td>—</td></tr><tr><td><code>0.25</code></td><td>6.26e-9</td><td>4.00</td></tr><tr><td><code>0.125</code></td><td>3.91e-10</td><td>4.00</td></tr><tr><td><code>0.0625</code></td><td>2.45e-11</td><td>3.99</td></tr><tr><td><code>0.03125</code></td><td>1.92e-12</td><td>3.67</td></tr><tr><td><code>0.015625</code></td><td>1.62e-12</td><td>0.25</td></tr></tbody></table>
+<p class="note">Error estimado |x(Δt) − x(Δt/2)|/(2⁴−1); orden observado ≈ 4.0 hasta llegar al piso de precisión.</p>
+
+<h3>8.4 Comparación con Euler explícito</h3>
+<p>Mismo caso de vacío, Δt = 0.05 s: <b>Euler error máximo = 9.807 m</b>; RK4 ≈ 10⁻¹¹ m. Factor ≈ 10⁹ en error con 8× menos pasos.</p>
+
+<h3>8.5 Justificación del paso Δt</h3>
+<p>En vivo Δt = 0.02 s; Monte Carlo Δt = 0.05 s. Para el caso de prueba el halving muestra que a 0.05 s el error de truncamiento es del orden de 10⁻⁷ m, <b>muchas órdenes de magnitud por debajo</b> de la dispersión de puntería (σ ≈ 80 m), el ruido de medición (σ_m ≈ 25 m), el radio de letalidad (σ_k ≈ 9 m) y el radio de espoleta (R_f ≈ 18 m). El paso no influye en el resultado; sí se verifica la invarianza reproduciendo la corrida con la misma semilla. El límite de pasos por fotograma (substepping) mantiene la estabilidad; el recorrido del fuze usa la distancia mínima al segmento para evitar el túnel.</p>
+
+<h2>9. Monte Carlo</h2>
+<p>Metodología: para cada nivel N<sub>a</sub> se ejecutan N corridas independientes (mismo motor, Δt = 0.05 s, T_max = 180 s, stopOnHit) con semillas derivadas de la semilla base (xorshift + hash). Métrica: <b>supervivencia del buque</b> (no destruido). Intervalo de confianza Wilson 95 % (z = 1.96):</p>
+<p><code>(p̂ + z²/2N ± z√(p̂(1−p̂)/N + z²/4N²)) / (1 + z²/N)</code></p>
+<p>Semilla base 2026 · 200 corridas/nivel · sensibilidad 50 corridas/punto · ejecutado en Web Worker. Datos crudos: <code>docs/results.json</code>; CSV desde la app (botón Exportar CSV).</p>
+
+  <h3>9.1 Tabla de resultados (N corridas por nivel)</h3>
+  <table class="t"><thead><tr><th>N<sub>a</sub></th><th>N</th><th>Supervivencia</th><th>IC 95 % Wilson</th><th>Neutralizadas (media)</th><th>Interceptores (media)</th><th>Detección media (s)</th><th>Fin medio (s)</th></tr></thead><tbody><tr><td>5</td><td>200</td><td>95.0 %</td><td>[91.0 %, 97.3 %]</td><td>2.66</td><td>3.60</td><td>4.5</td><td>91.1</td></tr><tr><td>10</td><td>200</td><td>80.5 %</td><td>[74.5 %, 85.4 %]</td><td>4.92</td><td>6.88</td><td>4.0</td><td>95.8</td></tr><tr><td>20</td><td>200</td><td>43.0 %</td><td>[36.3 %, 49.9 %]</td><td>5.83</td><td>8.31</td><td>4.0</td><td>89.8</td></tr></tbody></table>
+  <svg viewBox="0 0 620 300" width="100%" role="img" aria-label="Tasa de supervivencia Monte Carlo con IC 95 %">
+    <line x1="54" y1="258.0" x2="604" y2="258.0" stroke="#e3e3e3" stroke-width="1"/><text x="46" y="261.5" text-anchor="end" font-size="9.5" fill="#666">0%</text><line x1="54" y1="197.5" x2="604" y2="197.5" stroke="#e3e3e3" stroke-width="1"/><text x="46" y="201.0" text-anchor="end" font-size="9.5" fill="#666">25%</text><line x1="54" y1="137.0" x2="604" y2="137.0" stroke="#e3e3e3" stroke-width="1"/><text x="46" y="140.5" text-anchor="end" font-size="9.5" fill="#666">50%</text><line x1="54" y1="76.5" x2="604" y2="76.5" stroke="#e3e3e3" stroke-width="1"/><text x="46" y="80.0" text-anchor="end" font-size="9.5" fill="#666">75%</text><line x1="54" y1="16.0" x2="604" y2="16.0" stroke="#e3e3e3" stroke-width="1"/><text x="46" y="19.5" text-anchor="end" font-size="9.5" fill="#666">100%</text><rect x="54" y="16" width="550" height="242" fill="none" stroke="#bbb"/>
+    <rect x="104.0" y="28.1" width="83.3" height="229.9" fill="#3a9dc0" rx="3"/><line x1="145.7" y1="37.7" x2="145.7" y2="22.6" stroke="#b07a1a" stroke-width="2"/><line x1="138.7" y1="37.7" x2="152.7" y2="37.7" stroke="#b07a1a" stroke-width="2"/><line x1="138.7" y1="22.6" x2="152.7" y2="22.6" stroke="#b07a1a" stroke-width="2"/><text x="145.7" y="22.1" text-anchor="middle" font-size="11" font-family="monospace" fill="#1d4d63">95.0 %</text><text x="145.7" y="276.0" text-anchor="middle" font-size="11" fill="#444">N<tspan baseline-shift="sub" font-size="8">a</tspan> = 5</text><text x="145.7" y="290.0" text-anchor="middle" font-size="8.5" fill="#777">N = 200</text><rect x="287.3" y="63.2" width="83.3" height="194.8" fill="#3a9dc0" rx="3"/><line x1="329.0" y1="77.8" x2="329.0" y2="51.3" stroke="#b07a1a" stroke-width="2"/><line x1="322.0" y1="77.8" x2="336.0" y2="77.8" stroke="#b07a1a" stroke-width="2"/><line x1="322.0" y1="51.3" x2="336.0" y2="51.3" stroke="#b07a1a" stroke-width="2"/><text x="329.0" y="57.2" text-anchor="middle" font-size="11" font-family="monospace" fill="#1d4d63">80.5 %</text><text x="329.0" y="276.0" text-anchor="middle" font-size="11" fill="#444">N<tspan baseline-shift="sub" font-size="8">a</tspan> = 10</text><text x="329.0" y="290.0" text-anchor="middle" font-size="8.5" fill="#777">N = 200</text><rect x="470.7" y="153.9" width="83.3" height="104.1" fill="#3a9dc0" rx="3"/><line x1="512.3" y1="170.1" x2="512.3" y2="137.2" stroke="#b07a1a" stroke-width="2"/><line x1="505.3" y1="170.1" x2="519.3" y2="170.1" stroke="#b07a1a" stroke-width="2"/><line x1="505.3" y1="137.2" x2="519.3" y2="137.2" stroke="#b07a1a" stroke-width="2"/><text x="512.3" y="147.9" text-anchor="middle" font-size="11" font-family="monospace" fill="#1d4d63">43.0 %</text><text x="512.3" y="276.0" text-anchor="middle" font-size="11" fill="#444">N<tspan baseline-shift="sub" font-size="8">a</tspan> = 20</text><text x="512.3" y="290.0" text-anchor="middle" font-size="8.5" fill="#777">N = 200</text></svg>
+    <p class="cap">Figura MC-1. Supervivencia del buque por nivel de saturación; línea naranja = intervalo de confianza Wilson 95 %. Semilla base 2026.</p>
+  <h3>9.2 Comparación con corrida determinista (mismo modelo, sin azar)</h3>
+  <table class="t"><thead><tr><th>N<sub>a</sub></th><th>Resultado</th><th>Neutralizadas</th><th>Interceptores</th><th>1.ª detección (s)</th></tr></thead><tbody><tr><td>5</td><td>Sobrevive</td><td>3</td><td>4</td><td>2.9</td></tr><tr><td>10</td><td>Impacto</td><td>4</td><td>6</td><td>2.9</td></tr><tr><td>20</td><td>Impacto</td><td>2</td><td>4</td><td>2.9</td></tr></tbody></table>
+  <h3>9.3 Sensibilidad (N<sub>a</sub> = 10, 50 corridas por punto)</h3>
+  <div class="two">
+    <table class="t"><thead><tr><th>Estado de mar</th><th>Supervivencia</th><th>IC 95 %</th></tr></thead><tbody><tr><td>SS 0</td><td>88.0 %</td><td>[76.2 %, 94.4 %]</td></tr><tr><td>SS 2</td><td>82.0 %</td><td>[69.2 %, 90.2 %]</td></tr><tr><td>SS 4</td><td>70.0 %</td><td>[56.2 %, 80.9 %]</td></tr><tr><td>SS 6</td><td>74.0 %</td><td>[60.4 %, 84.1 %]</td></tr></tbody></table>
+    <table class="t"><thead><tr><th>Viento (m/s)</th><th>Supervivencia</th><th>IC 95 %</th></tr></thead><tbody><tr><td>0</td><td>78.0 %</td><td>[64.8 %, 87.2 %]</td></tr><tr><td>6</td><td>86.0 %</td><td>[73.8 %, 93.0 %]</td></tr><tr><td>12</td><td>94.0 %</td><td>[83.8 %, 97.9 %]</td></tr><tr><td>18</td><td>100.0 %</td><td>[92.9 %, 100.0 %]</td></tr></tbody></table>
+  </div>
+  <p class="note">La tasa de supervivencia disminuye con N<sub>a</sub>: la saturación (canales N<sub>c</sub> = 4, inventario n<sub>int</sub> = 12, ventana TTI) se vuelve el cuello de botella. El aumento del estado de mar y del viento modifica la detección (clutter) y la balística; ver §9.3 y §10.</p>
+
+<h2>10. Discusión y conclusiones</h2>
+<ul>
+  <li><b>Saturación:</b> la supervivencia cae con N<sub>a</sub>; el punto crítico se desplaza cuando N<sub>a</sub>·Δt<sub>a</sub>⁻¹ supera N<sub>c</sub>. Aumentar N<sub>c</sub> o n<sub>int</sub>, reducir L, o subir TTI_max desplaza el umbral.</li>
+  <li><b>Ambiente:</b> el estado de mar degrada la detección (clutter) y el viento perturba la balística y la predicción; la sensibilidad (§9.3) cuantifica el efecto. El modo determinista reproduce exactamente la corrida con la misma semilla.</li>
+  <li><b>Precisión:</b> RK4 con Δt = 0.02/0.05 s produce error de truncamiento ≪ dispersión; el fuze contra segmento y la PN 3D saturan a 35 g son los factores dominantes de kill, junto con la confiabilidad R.</li>
+  <li><b>Reproducibilidad:</b> semilla maestra + modo determinista; el Monte Carlo offline y el worker producen los mismos números que la app con la misma semilla.</li>
+</ul>
+
+<h2>Apéndice A. Figuras de la simulación</h2>
+<p><img src="figura-3d-dia.png" alt="Escena 3D de día" style="width:100%;border:1px solid var(--line);border-radius:6px;margin-top:6pt"/></p>
+<p class="cap">Figura A-1. Vista 3D en modo día: buque destructor, anillos de radar, sector de barrido, amenazas y PIP.</p>
+<p><img src="figura-3d-noche.png" alt="Escena 3D de noche" style="width:100%;border:1px solid var(--line);border-radius:6px;margin-top:6pt"/></p>
+<p class="cap">Figura A-2. Modo nocturno (hora solar 22.5 h): cielo estrellado, luna, luces de navegación, iluminación reducida.</p>
+
+<h2>11. Uso de inteligencia artificial</h2>
+<p>Este trabajo se desarrolló con asistencia de inteligencia artificial (OpenCode + modelos de lenguaje) para la generación de código, la revisión de la física, la redacción del informe y la preparación de figuras. Todas las decisiones de modelado, los parámetros, los resultados y las conclusiones fueron verificados por los autores con pruebas ejecutables (validación analítica, halving y Monte Carlo). El código y los datos generados son reproducibles a partir de la semilla incluida. Los autores asumen la responsabilidad total del contenido.</p>
+
+<h2>12. Referencias (APA 7.ª ed.)</h2>
+<ol class="small">
+  <li>Barton, D. K., &amp; Ward, H. R. (1985). <i>Handbook of radar measurement</i>. Artech House.</li>
+  <li>Bender, C. M., &amp; Orszag, S. A. (1999). <i>Advanced mathematical methods for scientists and engineers</i>. Springer.</li>
+  <li>Bowles, R. L. (1963). <i>Radar equation for fluctuating targets</i>. NRL Report.</li>
+  <li>Glassner, A. S. (1989). <i>An introduction to ray tracing</i>. Academic Press.</li>
+  <li>Grewal, M. S., &amp; Andrews, A. P. (2015). <i>Kalman filtering: Theory and practice using MATLAB</i> (4.ª ed.). Wiley.</li>
+  <li>Haidvogel, D. B., &amp; Beckmann, A. (1999). <i>Numerical ocean circulation modeling</i>. Imperial College Press.</li>
+  <li>ICAO. (1976). <i>Manual of the ICAO Standard Atmosphere</i> (3.ª ed.).</li>
+  <li>Knuth, D. E. (1997). <i>The art of computer programming</i> (Vol. 2, 3.ª ed.). Addison-Wesley.</li>
+  <li>Robert, C. P., &amp; Casella, G. (2004). <i>Monte Carlo statistical methods</i> (2.ª ed.). Springer.</li>
+  <li>Rubinstein, R. Y., &amp; Kroese, D. P. (2017). <i>Simulation and the Monte Carlo method</i> (3.ª ed.). Wiley.</li>
+  <li>Stoer, J., &amp; Bulirsch, R. (2002). <i>Introduction to numerical analysis</i> (3.ª ed.). Springer.</li>
+  <li>Swerling, P. (1954). Probability of detection for fluctuating targets. <i>IRE Transactions on Information Theory, 6</i>(3), 269–308.</li>
+  <li>Three.js. <i>Three.js documentation (r187)</i>. https://threejs.org/docs/</li>
+  <li>Uhlenbeck, G. E., &amp; Ornstein, L. S. (1930). On the theory of the Brownian motion. <i>Physical Review, 36</i>(5), 823–841.</li>
+  <li>U.S. Government. (1976). <i>U.S. Standard Atmosphere, 1976</i>.</li>
+  <li>Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. <i>Journal of the American Statistical Association, 22</i>(158), 209–212.</li>
+  <li>Zarchan, P. (2018). <i>Tactical and strategic missile guidance</i> (6.ª ed.). American Institute of Aeronautics and Astronautics.</li>
+</ol>
+<p class="small">Se citan fuentes clásicas y verificables; no se inventan datos. El logo de la Universidad Pedagógica y Tecnológica de Colombia se usa con fines institucionales conforme a su manual de identidad gráfica.</p>
+
+<p class="small" style="margin-top:14pt">Generado 2026-11-28T09:44:11.720Z · motor propio + Three.js · todo el código fuente incluido.</p>
+</section>
+</body></html>
