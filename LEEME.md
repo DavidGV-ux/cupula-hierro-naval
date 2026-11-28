@@ -1,146 +1,138 @@
-# Cúpula de Hierro Naval — LEEME
+# Cúpula de Hierro Naval · LEEME
 
-Simulación **3D interactiva** de defensa antimisil para el Taller Final de Simulación de Computadores.
-Un destructor con radar de barrido, evaluación de amenazas, control de fuego e interceptores, bajo ambiente
-determinista + estocástico. Motor propio en JavaScript; renderizado con Three.js; **sin modelos externos, sin red**.
+Taller Final: simulación de la Cúpula de Hierro Naval (defensa, ataque y ambiente).
+**David Stiventh Galvis Vergara** · Estudiante de Ingeniería de Sistemas y Computación · código 202222763 ·
+**Simulación de Computadores** · Universidad Pedagógica y Tecnológica de Colombia (UPTC) · docente Juan Camilo González Silva.
+
+Simulación **3D interactiva**. Un destructor con radar de barrido, evaluación de amenazas, control de fuego e interceptores.
+Ambiente determinista + estocástico. Motor propio en JavaScript; renderizado Three.js; **sin modelos externos, sin red**.
+Informe técnico **PDF** humanizado con `humanizer-mit`. Diapositivas humanizadas. 
 
 ## Requisitos
 
-**Para ejecutar el ejecutable autocontenido:** un navegador moderno con WebGL 2
-(Chrome / Edge / Firefox / Safari). Nada más. No se necesita IDE, Node ni conexión a internet.
-Probado en Chrome 158 headless (WebGL2) y navegadores de escritorio.
+**Ejecutar:** navegador moderno con **WebGL 2** (Chrome / Edge / Firefox / Safari). Nada más. No IDE, no Node, no internet.
+Probado en Chrome headless WebGL2. 
 
-**Para reconstruir desde el código fuente:** Node.js ≥ 18 y npm. (Solo para `npm run build`, `npm run mc`, `npm run doc`.)
+**Reconstruir:** Node.js ≥ 18 + npm. (`npm run build`, `npm run mc`, `npm run doc`, `npm run test`.)
 
-## Ejecución (máquina limpia, sin IDE)
+**Opcional PDF:** Chrome/Chromium headless para imprimir. Si no, el informe ya viene en PDF.
 
-### Opción A — ejecutable único (recomendada)
+## Cómo ejecutar (máquina limpia, sin IDE)
 
-1. Abre `dist/index.html` con doble clic (o arrastra al navegador).
-2. No requiere servidor local; el JavaScript, el CSS y los shaders van inline (`vite-plugin-singlefile`).
-3. Si el navegador restringe `file://`, sirve la carpeta: `npx serve dist` o `python3 -m http.server -d dist`.
+### A. Ejecutable único (recomendado)
+1. Doble clic en `ENTREGA/CupulaDeHierroNaval.html`, o `app/dist/index.html`. 
+2. No necesita servidor; JS/CSS/shaders inline. `vite-plugin-singlefile`.
+3. Si `file://` falla, sirve la carpeta: `python3 -m http.server -d dist`.
 
-### Opción B — paquete de entrega
+### B. Paquete de entrega
+- `ENTREGA/CupulaDeHierroNaval.html`
+- `ENTREGA/documento.pdf`
+- `ENTREGA/slides.html` + `ENTREGA/presentacion.pdf`
+- `ENTREGA/LEEME.md`
+- `ENTREGA/fuente.zip`
+- `ENTREGA/results.json`, `ENTREGA/report.html`
+- `ENTREGA/ejecutar.sh` / `ENTREGA/ejecutar.bat`
+- `ENTREGA/uptc-logo.png`, `ENTREGA/figura-3d-dia.png`, `ENTREGA/figura-3d-noche.png`
 
-Abre `ENTREGA/CupulaDeHierroNaval.html`. Documento técnico: `ENTREGA/documento.pdf`. Fuente: `ENTREGA/fuente.zip`.
-
-### Opción C — reconstruir desde fuente
+### C. Fuente
+- Git: `https://github.com/DavidGV-ux/cupula-hierro-naval`
+- Zip: `ENTREGA/fuente.zip` (todo `app/`, sin `node_modules`, sin `.git`)
+- Web desplegada: `http://cupula-hierro-naval-863741480111.s3-website-us-east-1.amazonaws.com/` (activo hasta sustentación)
 
 ```bash
 cd app
-npm ci                 # o: npm install
-npm run build          # genera dist/index.html (único archivo, offline)
-npm run preview        # opcional: http://127.0.0.1:4173
-# desarrollo:
-npm run dev            # http://127.0.0.1:5173
+npm ci            # o npm install
+npm run build     # dist/index.html único, offline
+npm run dev       # desarrollo
+npm run preview   # http://127.0.0.1:4173
 ```
 
 ## Ejemplo de ejecución (valores por defecto)
 
-1. Abrir el ejecutable. Aparece la pantalla de introducción.
-2. Pulsar **Iniciar simulación** (o **Espacio**).
-3. Por defecto: `N_a = 10`, `Δt_a = 1.6 s`, mezcla 45 % balística, mar `SS=3`, viento `5 m/s`, semilla `2026`,
-   modo estocástico, hora solar `16.2 h`, `N_c = 4`, inventario `12`, latencia `1.4 s`, `TTI_max = 30 s`,
-   interceptor `900 m/s`, espoleta `18 m`, `σ_k = 9 m`, `R = 0.92`.
-4. Se lanzan amenazas cada `Δt_a` s; el radar confirma pistas (~T+3 s); las letales se enganchan; el resultado
-   se muestra al final (`Buque a salvo` / `Buque fuera de servicio`).
-5. Cambiar parámetros en **Escenario** y pulsar **Aplicar y reiniciar**. La misma semilla + misma semilla =
-   corrida idéntica. Desactivar **Modo estocástico** → sin azar.
-6. **Monte Carlo**: `N = 100–300` corridas por nivel `N_a = 5, 10, 20`, IC Wilson 95 %, comparación
-   determinista, sensibilidad a mar y viento; **Exportar CSV**.
-7. **Validación**: vacío / arrastre lineal / arrastre cuadrático vs solución analítica + Euler, con orden observado.
-8. **Modelo**: supuestos, ecuaciones, máquina de estados, flujo, matriz de 48 variables, uso de IA.
+1. Abrir ejecutable. **Iniciar simulación** o **Espacio**. 
+2. `N_a=10`, `Δt_a=1.6 s`, mezcla 45 % balística, mar `SS=3`, viento `5 m/s`, semilla `2026`, modo estocástico, hora `16.2 h`.
+   `N_c=4`, inventario `12`, latencia `1.4 s`, `TTI_max=30 s`, interceptor `900 m/s`, espoleta `18 m`, `σ_k=9 m`, `R=0.92`. 
+3. Amenazas cada `Δt_a` s; radar confirma (~T+3 s); letales se enganchan; resultado `Buque a salvo` / `Buque fuera de servicio`. 
+4. **Aplicar y reiniciar** tras cambiar parámetros. Misma semilla + misma semilla = corrida idéntica. **Modo estocástico** apagado = sin azar. 
+5. **Monte Carlo** `N=100–300` por `N_a=5,10,20`, IC Wilson 95 %, determinista, sensibilidad mar/viento, CSV. 
+6. **Validación**, **Modelo** (48 variables, ecuaciones, supuestos, estados, flujo, IA), **Día/noche**, **calidad** `baja/media/alta/ultra`. 
 
-## Línea de comandos (offline, sin navegador)
+Controles: `Espacio`, `R`, `0.5×–4×`, `⏭`, `⟲`, `M`, `C`, `V`, `1–4`, `Esc`; arrastrar orbita; rueda acerca; **Libre/Puente/Aérea/Cine**.
+
+## CLI offline
 
 ```bash
 cd app
-node tools/test-sim.mjs                 # pruebas de humo + validación + MC pequeño
-node tools/run-mc.mjs 200 2026 docs/results.json   # N corridas/nivel, semilla, salida
+node tools/test-sim.mjs                                  # pruebas de humo + validación + MC pequeño
+node tools/run-mc.mjs 200 2026 docs/results.json         # N/nivel, semilla, salida
 SENS_RUNS=50 node tools/run-mc.mjs 200 2026
-node docs/build.mjs                     # docs/report.html + docs/cupula-hierro-naval.pdf (usa Chrome headless si existe)
-CHROME="/ruta/a/chrome" node docs/build.mjs
+npm run mc                                               # = node tools/run-mc.mjs
+node docs/build.mjs                                      # informe HTML + PDF; CHROME=... opcional
+npm run doc
+npm run build && node tools/test-sim.mjs                 # reconstruir + test
 ```
 
-### Informe técnico (PDF)
+Monte Carlo `N_a=5,10,20`, `N≥100`, semilla base, `hashSeed(baseSeed,level,r,k)`. 
 
-`npm run mc && npm run doc` → `docs/cupula-hierro-naval.pdf` (11 páginas) y `docs/report.html`.
-El PDF usa `Chrome headless --print-to-pdf` si se encuentra Chrome/Chromium; si no, queda el HTML autocontenido.
-Portada con campos editables de integrantes.
+## Qué se entrega (rúbrica)
 
-## Controles
+**Calificación:** 0,50 aplicativo + 0,35 documento + 0,15 sustentación. Entregables obligatorios **juntos** en aula virtual. Sin ejecutable + documento no se califica. 
 
-- **Escenario:** `N_a`, `Δt_a`, mezcla balística, mar `SS`, viento, hora solar, semilla, modo estocástico, avanzados
-  (radar, barrido, mástil, canales, inventario, latencia, TTI, intentos, velocidad interceptor, confiabilidad,
-  radios, señuelos, rangos, velocidad rasante). **Aplicar y reiniciar**.
-- **Reproducción:** Espacio pausa, `R` reinicia, `0.5×–4×`, `⏭` paso de 0.5 s, `⟲`.
-- **Cámara:** arrastrar orbita, rueda acerca; **Libre / Puente / Aérea / Cine** (`1–4`).
-- **Amenazas:** clic en fila o etiqueta → inspector; **centrar cámara**.
-- **Día/noche**, **calidad gráfica** (`baja/media/alta/ultra`), **`M`** modelo, **`C`** Monte Carlo, **`V`** validación, `Esc`.
-- **CSV:** bitácora de eventos, Monte Carlo.
+**Aplicativo A1–A7** (50 %)
+- A1 ejecución/despliegue 10 %: único HTML sin IDE; LEEME; fuente; web activa; reconstruible. `ejecutar.sh/.bat`.
+- A2 defensa 20 %: buque; radar alcance/horizonte/barrido/capacidad; control fuego latencia + TTI; interceptor guiado + espoleta. 
+- A3 ataque/cinemática 15 %: balística + rasante, gravedad, arrastre, `N_a`,`Δt_a`, paso a paso. 
+- A4 máquina estados 15 %: No detectada→Rastreada→Evaluada(inocua|letal)→Enganchada→Neutralizada|Impacto; re-enganche; `FALLIDA`. 
+- A5 ambiente 15 %: `g`,`ρ`,horizonte; oleaje,viento,clutter; distribuciones; semilla; modo determinista. 
+- A6 Monte Carlo 15 %: `N≥100`, `N_a=5,10,20`, supervivencia + IC. 
+- A7 visualización 10 %: tiempo sim, estado amenaza, parámetros sin recompilar. 
 
-## Estructura de la fuente
+**Documento D1–D6** (35 %): `ENTREGA/documento.pdf` + `app/docs/cupula-hierro-naval.pdf` + `report.html`
+- D1 matriz 25 %: 48 variables símbolo/unidad/rango/naturaleza/regla. 
+- D2 modelo 20 %: ecuaciones + supuestos + valores justificados + referencias. 
+- D3 estados 15 %: diagrama estados + flujo control fuego. 
+- D4 validación 15 %: analítica + error + Δt. 
+- D5 Monte Carlo 20 %: tablas/gráficos, N=200, IC, determinista, sensibilidad interpretada. 
+- D6 redacción 5 %: claro, figuras, APA, humanizado con `humanizer-mit`. 
+
+**Sustentación S1–S4** (15 %): demo en vivo, dominio, interpretación, 15 min. 
+
+**Diapositivas:** `ENTREGA/slides.html` + `ENTREGA/presentacion.pdf`, `app/docs/slides.html`. 17 láminas. 
+**LEEME** este archivo. **Uso IA** declarado. **No plagio**. 
+
+## Estructura de fuente
 
 ```
 app/
-  index.html  vite.config.js  package.json
-  src/main.js               UI + bucle + paneles + MC + validación + modelo
-  src/data/defaults.js      parámetros + presets
-  src/data/model.js         48 variables, ecuaciones, supuestos, estados, flujo, declaración IA
-  src/sim/rng.js            xorshift sembrado + normal + hashSeed
-  src/sim/atmosphere.js     g, ρ ISA, horizonte, viento, mar
-  src/sim/ballistics.js     RK4 + arrastre + solver de tiro + validación analítica
-  src/sim/threat.js         amenazas + máquina de estados + señuelos
-  src/sim/radar.js          horizonte + Swerling I + barrido + α-β + clutter + PIP
-  src/sim/firecontrol.js    latencia + TTI + canales + inventario + PN 3D + espoleta + re-enganche
-  src/sim/environment.js    viento OU + clutter + oleaje + buque
-  src/sim/engine.js         orquestador (única fuente de verdad)
-  src/sim/montecarlo.js     Monte Carlo + Wilson + sensibilidad + determinista
-  src/sim/mc.worker.js      Web Worker inline
-  src/render/sky.js         cielo procedural + día/noche
-  src/render/ocean.js       malla radial + shader de olas + espuma + estela + niebla
-  src/render/ship.js        destructor procedural
-  src/render/effects.js     partículas + explosiones + estelas
-  src/render/world.js       escena + cámara + luces + radar + etiquetas + calidad
-  tools/*.mjs               test-sim, run-mc, debug-*
-  docs/build.mjs            informe HTML + PDF
-  docs/results.json         resultados MC (generado)
-  docs/report.html          informe HTML (generado)
-  dist/index.html           ejecutable único (generado)
+  index.html vite.config.js package.json LEEME.md .gitignore
+  src/main.js src/styles.css
+  src/data/defaults.js src/data/model.js
+  src/sim/{rng,atmosphere,ballistics,threat,radar,firecontrol,environment,engine,montecarlo,mc.worker,math}.js
+  src/render/{sky,ocean,ship,effects,world}.js
+  tools/{test-sim,run-mc,debug-*}.mjs
+  docs/build.mjs docs/slides.html docs/results.json docs/report.html
+  docs/cupula-hierro-naval.pdf docs/presentacion.pdf docs/uptc-logo.png
+  docs/figura-3d-dia.png docs/figura-3d-noche.png
+  dist/index.html
 ```
 
 ## Modelo (resumen)
 
-- 3-DOF puntual; `dr/dt = v`, `dv/dt = −gĵ − (ρ C_d A / 2m)|v−w|(v−w)`; RK4 paso fijo `Δt=0.02 s` (vivo) / `0.05 s` (MC).
-- Amenazas: `N_a`, `Δt_a`; balístico no guiado con solver de ángulo de tiro; rasante `8–18 m` a `285–320 m/s`;
-  señuelos; `lethalRadius`.
-- Radar: horizonte `4.12(√h_r+√h_t)` km; Swerling I `P_d = P_fa^{1/(1+SNR)}`; barrido; α-β + predicción; clutter; ruido.
-- Control de fuego: latencia `L`; ventana `TTI_min ≤ TTI ≤ TTI_max`; `N_c` canales; `n_int`; `n_max`; PIP (shooting);
-  PN 3D `a = N V_c ω×r̂`; saturación lateral; espoleta segmento; `P_k = R e^{−(d/σ_k)²}`.
-- Máquina de estados: `NO_DETECTADA → RASTREADA → EVALUADA_INOCUA|EVALUADA_LETAL → ENGANCHADA → NEUTRALIZADA|IMPACTO`, `FALLIDA`,
-  re-enganche `ENGANCHADA → EVALUADA_LETAL`.
-- Ambiente: `g=9.80665`, `ρ(h)` ISA; viento OU; mar Douglas `H_s=0.05+0.32·SS^{1.35}`; clutter; **semilla**; modo determinista.
-
-Ver `app/docs/cupula-hierro-naval.pdf` para la matriz completa de 48 variables, ecuaciones, supuestos, validación y MC.
+3-DOF; `dr/dt=v`, `dv/dt=−gĵ−(ρC_dA/2m)|v−w|(v−w)`; RK4 `Δt=0.02/0.05`. `N_a`,`Δt_a`. Balístico + rasante. Señuelos. 
+Radar `4.12(√h_r+√h_t)`, Swerling I, barrido, `N_max`, clutter, ruido, α-β, predicción. 
+Latencia `L`, `TTI`, `N_c`, `n_int`, `n_max`, PIP, PN3D, espoleta, `P_k=Re^(−(d/σ_k)²)`. 
+`g=9.80665`, `ρ` ISA, viento OU, `SS`, clutter. `S=2026`, xorshift, modo determinista. 
+Estados y transiciones + re-enganche. 
 
 ## Reproducibilidad
 
-Semilla maestra `S` (default 2026). Generador xorshift. Todas las aleatorias (dispersión, señuelos, detección,
-clutter, viento OU, P_k, fases de ola) derivan de `S`. Modo determinista no consume números. Monte Carlo deriva
-semillas por corrida (`hashSeed(baseSeed, level, r, k)`).
+Semilla `S`. Todas las aleatorias derivan de `S`. Modo determinista no consume números. MC deriva semilla. `npm run mc`, `docs/results.json`. 
 
 ## Uso de inteligencia artificial
 
-Ver `src/data/model.js` (`AI_DECLARATION`) y §11 del informe PDF. Desarrollo asistido por IA (OpenCode + modelos
-de lenguaje); el modelo, los parámetros, los resultados y la redacción se verifican con pruebas ejecutables
-(validación analítica, halving, Monte Carlo). Los autores son responsables del contenido.
+Desarrollo asistido por IA; modelo, parámetros, resultados, redacción verificados con pruebas ejecutables. Informe usa `humanizer-mit`. Autor responde por todo. Declarado §11. 
 
-## Calidad gráfica y día/noche
+## Offline / licencia
 
-`baja / media / alta / ultra`: resolución, malla de océano, sombras, partículas, estrellas. Día/noche por hora
-solar (`setTime`): sol/luna, color, `toneMappingExposure`, luces de navegación.
-
-## Sin red / offline
-
-Todo está inline. No hay `fetch`, ni modelos, ni texturas externas, ni fuentes remotas. Monte Carlo usa Web Worker
-inline (`?worker&inline`).
+Todo inline. No `fetch`, no modelos, no texturas externas. Web Worker inline. 
+Logo UPTC `docs/uptc-logo.png` uso institucional conforme manual; no deformar. 

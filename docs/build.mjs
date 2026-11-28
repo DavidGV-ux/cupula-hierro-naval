@@ -180,9 +180,9 @@ const html = `<!doctype html>
 
 <section>
 <h2>1. Resumen ejecutivo</h2>
-<p>Se desarrolló una <b>simulación 3D interactiva</b> de la Cúpula de Hierro Naval: un buque destructor con radar de barrido, evaluación de amenazas, control de fuego y lanzamiento de interceptores, bajo un ambiente con variables deterministas y estocásticas. El motor es propio (JavaScript), integra las trayectorias paso a paso con <b>RK4 de paso fijo</b> bajo gravedad y arrastre cuadrático, implementa la máquina de estados
-<code>No detectada → Rastreada → Evaluada (inocua|letal) → Enganchada → Neutralizada|Impacto</code> con re-enganche tras fallo, y expone todos los parámetros sin recompilar. Se verifica con <b>validación determinista contra solución analítica</b> (vacío, arrastre lineal, arrastre cuadrático por halving, error de Euler) y con <b>Monte Carlo N ≥ 100</b> por nivel N<sub>a</sub> = 5, 10, 20 con intervalos de confianza Wilson 95 % y análisis de sensibilidad.</p>
-<p>Resultados principales con los parámetros nominales (§9): supervivencia ${levels.length ? `${pct(levels[0].survival)} (N_a=5) / ${pct(levels[1]?.survival ?? 0)} (N_a=10) / ${pct(levels[2]?.survival ?? 0)} (N_a=20)` : '—'}; validación RK4 con error ≤ 10⁻¹⁰ m en vacío y orden observado ≈ 4.0; error Euler a Δt = 0.05 s de ${val?.euler?.maxErr?.toFixed(3) ?? '—'} m.</p>
+<p>Hice una <b>simulación 3D interactiva</b> de la Cúpula de Hierro Naval. Un destructor con radar de barrido, evaluación de amenazas, control de fuego y lanzamiento de interceptores, todo bajo ambiente con variables deterministas y estocásticas. El motor es propio, escrito en JavaScript: integra las trayectorias paso a paso con <b>RK4 de paso fijo</b>, con gravedad y arrastre cuadrático. La máquina de estados es
+<code>No detectada → Rastreada → Evaluada (inocua|letal) → Enganchada → Neutralizada|Impacto</code>, con re-enganche tras fallo. Todos los parámetros se cambian sin recompilar. La validación es determinista contra solución analítica (vacío, arrastre lineal, arrastre cuadrático por halving, error de Euler) y, además, <b>Monte Carlo N ≥ 100</b> por nivel N<sub>a</sub> = 5, 10, 20 con intervalos de confianza Wilson 95 % y análisis de sensibilidad.</p>
+<p>Con los parámetros nominales (§9), supervivencia ${levels.length ? `${pct(levels[0].survival)} (N_a=5) / ${pct(levels[1]?.survival ?? 0)} (N_a=10) / ${pct(levels[2]?.survival ?? 0)} (N_a=20)` : '—'}. RK4 en vacío da error ≤ 10⁻¹⁰ m, orden observado ≈ 4.0. Euler a Δt = 0.05 s: ${val?.euler?.maxErr?.toFixed(3) ?? '—'} m.</p>
 
 <h2>2. Objetivos</h2>
 <ol>
@@ -194,7 +194,7 @@ const html = `<!doctype html>
 </ol>
 
 <h2>3. Arquitectura del ejecutable</h2>
-<p>Aplicación web autocontenida (<b>Vite + Three.js</b>), compilada a un <b>único HTML</b> con JS/CSS inline (<code>vite-plugin-singlefile</code>) que funciona desde <code>file://</code> sin servidor. Estructura:</p>
+<p>Aplicación web autocontenida con <b>Vite + Three.js</b>, compilada a un <b>único HTML</b> con JS/CSS inline (<code>vite-plugin-singlefile</code>). Abre desde <code>file://</code>, no necesita servidor. Estructura:</p>
 ${table(['Módulo', 'Función'], [
   ['<code>src/sim/rng.js</code>', 'xorshift sembrado + normal Box-Muller; <code>hashSeed</code> por corrida'],
   ['<code>src/sim/atmosphere.js</code>', 'g, ρ(h) ISA exacta, horizonte radar, viento, estado de mar'],
@@ -208,19 +208,19 @@ ${table(['Módulo', 'Función'], [
   ['<code>src/sim/mc.worker.js</code>', 'Web Worker inline: Monte Carlo sin bloquear la interfaz'],
   ['<code>src/render/*.js</code>', 'Three.js: sky, ocean (shader), ship, effects, world; calidad; día/noche'],
 ])}
-<p>CLI offline: <code>node tools/run-mc.mjs [N] [semilla] [salida]</code> → <code>docs/results.json</code>; <code>node docs/build.mjs</code> → este informe; <code>node tools/test-sim.mjs</code> → pruebas de humo.</p>
+<p>CLI offline. <code>node tools/run-mc.mjs [N] [semilla] [salida]</code> escribe <code>docs/results.json</code>. <code>node docs/build.mjs</code> genera este informe. <code>node tools/test-sim.mjs</code> son pruebas de humo.</p>
 
 <h2>4. Sistemas de coordenadas y unidades</h2>
-<p>SI (m, s, kg, rad). Coordenadas locales ENU: <b>x</b> este, <b>y</b> arriba, <b>z</b> sur; norte = −z; origen en el buque. Calma total sea y <i>sea level</i> y = 0. El buque permanece en el origen; el rumbo no se simula (el oleaje solo lo hace balancear).</p>
+<p>SI: m, s, kg, rad. Coordenadas locales ENU: <b>x</b> este, <b>y</b> arriba, <b>z</b> sur; norte = −z; origen en el buque. En calma, <i>sea level</i> es y = 0. El buque queda en el origen. No se simula rumbo; el oleaje solo lo hace balancear.</p>
 
 <h2>5. Modelo matemático</h2>
 ${EQUATIONS.map((e) => `<h3>${esc(e.title)}</h3><p><code>${esc(e.body)}</code></p><p class="small">${esc(e.note)}</p>`).join('')}
 
 <h3>5.1 Saturación</h3>
-<p>La saturación no es un evento discreto sino una consecuencia emergente: <b>N<sub>a</sub></b> y <b>Δt<sub>a</sub></b> controlan cuántas amenazas coinciden en la ventana de TTI; los canales <b>N<sub>c</sub></b>, el inventario <b>n<sub>int</sub></b>, la latencia <b>L</b>, los intentos <b>n_max</b> y la confiabilidad <b>R</b> limitan la respuesta. Con N<sub>a</sub> Δt<sub>a</sub>⁻¹ > N<sub>c</sub>, se forman colas y se abortan lanzamientos por TTI insuficiente.</p>
+<p>La saturación no es un evento aparte. Sale del sistema. <b>N<sub>a</sub></b> y <b>Δt<sub>a</sub></b> deciden cuántas amenazas caen en la misma ventana de TTI; <b>N<sub>c</sub></b>, <b>n<sub>int</sub></b>, <b>L</b>, <b>n_max</b> y <b>R</b> limitan la respuesta. Cuando N<sub>a</sub> Δt<sub>a</sub>⁻¹ > N<sub>c</sub>, se forman colas y se abortan lanzamientos por TTI insuficiente.</p>
 
 <h3>5.2 Ambiente</h3>
-<p><b>Deterministas:</b> g = 9.80665 m/s²; ρ(h) ISA; horizonte 4.12(√h_r + √h_t) km; dirección del viento; presión/temperatura estándar; altura de señal. <b>Aleatorias:</b> amplitud de ola (fase y amplitud por componente, semilla), viento con ráfagas Ornstein-Uhlenbeck dg = −g/τ dt + σ√dt·N(0,1) (τ = 8 s), clutter de mar proporcional al estado de mar, ruido de medición N(0, σ_m), dispersión de puntería N(0, δ_a), detección Bernoulli P<sub>d</sub>, señuelos Bernoulli p_dec, P_k Bernoulli, distribución U(·) en rangos y velocidades. Modo determinista: se desactivan todos los sorteos sin consumir números del generador. Semilla maestra S inicializa el xorshift.</p>
+<p><b>Deterministas:</b> g = 9.80665 m/s²; ρ(h) ISA; horizonte 4.12(√h_r + √h_t) km; dirección del viento; presión y temperatura estándar; altura de señal. <b>Aleatorias:</b> fase y amplitud de cada componente de ola (semilla); viento con ráfagas Ornstein-Uhlenbeck dg = −g/τ dt + σ√dt·N(0,1) (τ = 8 s); clutter de mar proporcional al estado de mar; ruido de medición N(0, σ_m); dispersión de puntería N(0, δ_a); detección Bernoulli P<sub>d</sub>; señuelos Bernoulli p_dec; P_k Bernoulli; U(·) en rangos y velocidades. En modo determinista se apagan todos los sorteos sin consumir números del generador. La semilla maestra S inicializa el xorshift.</p>
 
 <h2>6. Supuestos</h2>
 <ul>${ASSUMPTIONS.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
@@ -239,7 +239,7 @@ ${svgFlow()}
 ${table(['Grupo', 'Símbolo', 'Variable', 'Unidad', 'Rango', 'Naturaleza', 'Regla de actualización'], VARIABLES.map((v) => [esc(v.g), `<code>${esc(v.sym)}</code>`, esc(v.name), esc(v.unit), esc(v.range), esc(stochNature(v)), esc(v.rule)]))}
 
 <h2 class="page-break">8. Validación numérica determinista</h2>
-<p>Se verifica que el integrador resuelve exactamente los casos con solución cerrada antes de confiar en los resultados estocásticos. Caso de prueba: r₀ = (0, 2000, 0) m, v₀ = (260, 210, −120) m/s, T = 40 s, vacío / arrastre lineal k = 0.02 s⁻¹ / arrastre cuadrático real. Error máximo de posición.</p>
+<p>Primero comprobamos que el integrador resuelve exactamente los casos con solución cerrada. Solo después miramos los resultados estocásticos. Caso de prueba: r₀ = (0, 2000, 0) m, v₀ = (260, 210, −120) m/s, T = 40 s. Vacío. Arrastre lineal k = 0.02 s⁻¹. Arrastre cuadrático real. Métrica: error máximo de posición.</p>
 
 <h3>8.1 Vacío: solución analítica r(t) = r₀ + v₀t − ½gt²</h3>
 ${validationTable(val.vacuum)}
@@ -257,20 +257,20 @@ ${validationTable(val.quadratic)}
 <p>Mismo caso de vacío, Δt = ${val.euler.dt} s: <b>Euler error máximo = ${val.euler.maxErr.toFixed(3)} m</b>; RK4 ≈ 10⁻¹¹ m. Factor ≈ 10⁹ en error con 8× menos pasos.</p>
 
 <h3>8.5 Justificación del paso Δt</h3>
-<p>En vivo Δt = ${meta.dt ? 0.02 : 0.02} s; Monte Carlo Δt = ${meta.dt ?? 0.05} s. Para el caso de prueba el halving muestra que a 0.05 s el error de truncamiento es del orden de 10⁻⁷ m, <b>muchas órdenes de magnitud por debajo</b> de la dispersión de puntería (σ ≈ 80 m), el ruido de medición (σ_m ≈ 25 m), el radio de letalidad (σ_k ≈ 9 m) y el radio de espoleta (R_f ≈ 18 m). El paso no influye en el resultado; sí se verifica la invarianza reproduciendo la corrida con la misma semilla. El límite de pasos por fotograma (substepping) mantiene la estabilidad; el recorrido del fuze usa la distancia mínima al segmento para evitar el túnel.</p>
+<p>En vivo Δt = 0.02 s. Monte Carlo Δt = ${meta.dt ?? 0.05} s. En el caso de prueba, halving muestra que a 0.05 s el error de truncamiento es ~10⁻⁷ m: muy por debajo de la dispersión de puntería (σ ≈ 80 m), el ruido de medición (σ_m ≈ 25 m), el radio de letalidad (σ_k ≈ 9 m) y la espoleta (R_f ≈ 18 m). El paso no mueve el resultado. Comprobamos la invarianza repitiendo la corrida con la misma semilla. Un límite de pasos por fotograma (substepping) mantiene la estabilidad; el fuze mide la distancia mínima al segmento para no saltarse el objetivo.</p>
 
 <h2>9. Monte Carlo</h2>
-<p>Metodología: para cada nivel N<sub>a</sub> se ejecutan N corridas independientes (mismo motor, Δt = ${meta.dt ?? 0.05} s, T_max = ${meta.maxTime ?? 180} s, stopOnHit) con semillas derivadas de la semilla base (xorshift + hash). Métrica: <b>supervivencia del buque</b> (no destruido). Intervalo de confianza Wilson 95 % (z = 1.96):</p>
+<p>Para cada nivel N<sub>a</sub> se corren N simulaciones independientes con el mismo motor, Δt = ${meta.dt ?? 0.05} s, T_max = ${meta.maxTime ?? 180} s, stopOnHit. Las semillas salen de la semilla base (xorshift + hash). Métrica: <b>supervivencia del buque</b>, es decir no destruido. Intervalo de confianza Wilson 95 % (z = 1.96):</p>
 <p><code>(p̂ + z²/2N ± z√(p̂(1−p̂)/N + z²/4N²)) / (1 + z²/N)</code></p>
-<p>Semilla base ${meta.baseSeed ?? '—'} · ${meta.runs ?? '—'} corridas/nivel · sensibilidad ${meta.sensitivityRuns ?? '—'} corridas/punto · ejecutado en Web Worker. Datos crudos: <code>docs/results.json</code>; CSV desde la app (botón Exportar CSV).</p>
+<p>Semilla base ${meta.baseSeed ?? '—'} · ${meta.runs ?? '—'} corridas/nivel · sensibilidad ${meta.sensitivityRuns ?? '—'} corridas/punto. Corre en Web Worker. Datos crudos en <code>docs/results.json</code>. CSV desde la app, botón Exportar CSV.</p>
 ${mcSection}
 
 <h2>10. Discusión y conclusiones</h2>
 <ul>
-  <li><b>Saturación:</b> la supervivencia cae con N<sub>a</sub>; el punto crítico se desplaza cuando N<sub>a</sub>·Δt<sub>a</sub>⁻¹ supera N<sub>c</sub>. Aumentar N<sub>c</sub> o n<sub>int</sub>, reducir L, o subir TTI_max desplaza el umbral.</li>
-  <li><b>Ambiente:</b> el estado de mar degrada la detección (clutter) y el viento perturba la balística y la predicción; la sensibilidad (§9.3) cuantifica el efecto. El modo determinista reproduce exactamente la corrida con la misma semilla.</li>
-  <li><b>Precisión:</b> RK4 con Δt = 0.02/0.05 s produce error de truncamiento ≪ dispersión; el fuze contra segmento y la PN 3D saturan a ${meta.params?.interceptorMaxLatG ?? 35} g son los factores dominantes de kill, junto con la confiabilidad R.</li>
-  <li><b>Reproducibilidad:</b> semilla maestra + modo determinista; el Monte Carlo offline y el worker producen los mismos números que la app con la misma semilla.</li>
+  <li><b>Saturación:</b> la supervivencia cae con N<sub>a</sub>. El punto crítico se mueve cuando N<sub>a</sub>·Δt<sub>a</sub>⁻¹ supera N<sub>c</sub>. Si subes N<sub>c</sub> o n<sub>int</sub>, bajas L, o subes TTI_max, subes el umbral.</li>
+  <li><b>Ambiente:</b> el estado de mar baja la detección por clutter; el viento perturba la balística y la predicción. La sensibilidad (§9.3) pone números. En modo determinista, misma semilla, misma corrida.</li>
+  <li><b>Precisión:</b> RK4 con Δt = 0.02/0.05 s da error de truncamiento muy por debajo de la dispersión. El fuze contra segmento, la PN 3D saturando a ${meta.params?.interceptorMaxLatG ?? 35} g y la confiabilidad R mandan en el kill.</li>
+  <li><b>Reproducibilidad:</b> semilla maestra + modo determinista. Monte Carlo offline y worker dan los mismos números que la app con la misma semilla.</li>
 </ul>
 
 <h2>Apéndice A. Figuras de la simulación</h2>
