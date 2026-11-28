@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cúpula de Hierro Naval · sustentación</title>
+<style>
+  :root { --ink:#10202b; --muted:#5a6a76; --line:#d7e0e6; --cyan:#1f6f8b; --bg:#f6f9fb; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font-family: system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .slide { width:100vw; height:100vh; padding:5vh 6vw; display:none; flex-direction:column;
+    justify-content:center; background:#fff; border:1px solid transparent; }
+  .slide.active { display:flex; }
+  h1 { font-size:4.2vh; margin:0 0 1.5vh; color:#123c4f; line-height:1.2; }
+  h2 { font-size:3.4vh; margin:0 0 2vh; color:#123c4f; }
+  .kicker { font-size:1.6vh; letter-spacing:.18em; text-transform:uppercase; color:var(--cyan); margin-bottom:1.2vh; }
+  p, li { font-size:2.4vh; line-height:1.5; margin:.5vh 0; }
+  .muted { color:var(--muted); }
+  .small { font-size:1.9vh; }
+  ul { margin:.6vh 0; padding-left:4vw; } li { margin:.8vh 0; }
+  .two { display:flex; gap:4vw; } .two > * { flex:1; min-width:0; }
+  table { width:100%; border-collapse:collapse; font-size:2vh; margin:1vh 0; }
+  th { background:#e8f1f5; color:#123c4f; text-align:left; padding:.7vh .9vh; border:1px solid var(--line); }
+  td { padding:.6vh .9vh; border:1px solid var(--line); }
+  code { font-family: ui-monospace,Menlo,Consolas,monospace; font-size:.85em; background:#f2f5f7; padding:0 3px; border-radius:4px; }
+  .num { font-variant-numeric:tabular-nums; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .big { font-size:5vh; color:var(--cyan); margin:.4vh 0; }
+  img.logo { height:9vh; margin-bottom:2vh; }
+  .footer { position:fixed; bottom:1.2vh; right:2vw; font-size:1.5vh; color:var(--muted); }
+  .progress { position:fixed; top:0; left:0; height:3px; background:var(--cyan); transition:width .15s; }
+  @page { size: 297mm 167mm; margin:0; }
+  @media print { html,body { background:#fff; } .slide { display:flex !important; width:297mm; height:167mm; page-break-after:always; border:0; }
+    .footer,.progress { display:none; } }
+</style></head><body>
+<div class="progress" id="prog"></div>
+
+<section class="slide active" data-n="1">
+  <img class="logo" src="uptc-logo.png" alt="Universidad Pedagógica y Tecnológica de Colombia"/>
+  <div class="kicker">Taller Final · Simulación de Computadores · UPTC</div>
+  <h1>Taller Final: simulación de la Cúpula de Hierro Naval (defensa, ataque y ambiente)</h1>
+  <p class="muted">Cúpula de Hierro Naval · simulación 3D interactiva</p>
+  <p>David Stiventh Galvis Vergara<br/>
+     <span class="small">Estudiante de Ingeniería de Sistemas y Computación · código 202222763</span><br/>
+     <span class="small">Simulación de Computadores · Juan Camilo González Silva</span></p>
+</section>
+
+<section class="slide">
+  <div class="kicker">01 · Problema</div>
+  <h1>Un buque contra una salva. ¿Sobrevive?</h1>
+  <p>Un destructor, un radar de barrido y una defensa de interceptores frente a <b>N<sub>a</sub></b> amenazas
+     balísticas y rasantes. La pregunta no es si detecta, es si la respuesta llega a tiempo cuando todo llega junto.</p>
+  <ul>
+    <li>Saturación: <code>N_a</code> y <code>Δt_a</code> definen cuántas amenazas coinciden.</li>
+    <li>El motor es propio. No es un vídeo ni un modelo pre-renderizado.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">02 · Entregable</div>
+  <h1>Tres cosas, no dos</h1>
+  <ul>
+    <li><b>Ejecutable.</b> Un solo HTML, sin IDE ni red. También enlace web activo.</li>
+    <li><b>Documento de referencia.</b> PDF con modelo, validación y Monte Carlo.</li>
+    <li><b>Sustentación.</b> Demo en vivo + preguntas a cada integrante. Acá estamos.</li>
+  </ul>
+  <p class="small muted">Nota = 0,50 · aplicativo + 0,35 · documento + 0,15 · sustentación.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">03 · Ejecutar</div>
+  <h1>Abrir y funcionar</h1>
+  <div class="two">
+    <div>
+      <p><b>Local:</b> doble clic en <code>ENTREGA/CupulaDeHierroNaval.html</code>. Nada más.</p>
+      <p><b>Web:</b><br/><code style="font-size:1.7vh">http://cupula-hierro-naval-863741480111.s3-website-us-east-1.amazonaws.com/</code></p>
+      <p><b>Fuente:</b> <code>https://github.com/DavidGV-ux/cupula-hierro-naval</code></p>
+    </div>
+    <div>
+      <p><b>Reconstruir:</b></p>
+      <p class="small"><code>cd app</code><br/><code>npm ci</code><br/><code>npm run build</code></p>
+      <p><b>Monte Carlo + informe:</b></p>
+      <p class="small"><code>npm run mc && npm run doc</code></p>
+      <p><b>Requisitos:</b> navegador con WebGL 2. Node ≥18 solo para reconstruir.</p>
+    </div>
+  </div>
+  <p class="small muted">LEEME: requisitos, pasos, corrida de ejemplo, fuente incluida.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">04 · Arquitectura</div>
+  <h1>Motor propio, render aparte</h1>
+  <ul>
+    <li><b>sim/</b> la única fuente de verdad. Lo usan la vista 3D, el Monte Carlo y la validación.</li>
+    <li><code>rng</code> xorshift sembrado · <code>atmosphere</code> ISA · <code>ballistics</code> RK4 · <code>threat</code> estados</li>
+    <li><code>radar</code> · <code>firecontrol</code> · <code>environment</code> · <code>engine</code> · <code>montecarlo</code> · <code>mc.worker</code></li>
+    <li><b>render/</b> Three.js: cielo, océano shader, buque, efectos, radar. Sin modelos externos.</li>
+    <li>Paso fijo <code>Δt=0.02 s</code> en vivo, <code>0.05 s</code> en Monte Carlo. Substepping.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">05 · Modelo</div>
+  <h1>Punto 3-DOF. RK4.</h1>
+  <p class="num" style="font-size:2.6vh">dr/dt = v &nbsp;&nbsp; dv/dt = −gĵ − (ρ C_d A / 2m)·|v−w|·(v−w)</p>
+  <ul>
+    <li>Gravedad <code>g=9.80665</code>. Arrastre cuadrático. Viento.</li>
+    <li>Densidad ISA exacta <code>ρ(h)</code>. Paso <code>Δt</code> fijo. Runge-Kutta 4.</li>
+    <li>Balístico no guiado con solver de ángulo de tiro. Rasante <code>8–18 m</code> a <code>285–320 m/s</code>. Señuelos.</li>
+  </ul>
+  <p class="small muted">Dos amenazas, no una abstracción: balística y rasante.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">06 · Ataque</div>
+  <h1>Saturación</h1>
+  <p>No es un evento aparte. Emerge.</p>
+  <ul>
+    <li><code>N_a</code> amenazas separadas <code>Δt_a</code>. Tiempos <code>t_k = t_0 + k·Δt_a</code>.</li>
+    <li>Cuando <code>N_a·Δt_a⁻¹ &gt; N_c</code>, se forman colas.</li>
+    <li>Si el TTI no entra en ventana, se aborta. Si no hay inventario ni canal, se queda sin disparar.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">07 · Defensa</div>
+  <h1>Radar + control de fuego + interceptor</h1>
+  <ul>
+    <li><b>Radar:</b> horizonte <code>4.12(√h_r+√h_t)</code> km; Swerling I <code>P_d=P_fa^(1/(1+SNR))</code>;
+        barrido <code>ω_s</code>; <code>N_max</code> pistas; clutter; ruido; filtro α-β + predicción.</li>
+    <li><b>Control de fuego:</b> latencia <code>L</code>; ventana <code>TTI_min ≤ TTI ≤ TTI_max</code>;
+        <code>N_c</code> canales; inventario <code>n_int</code>; intentos <code>n_max</code>; PIP (shooting).</li>
+    <li><b>Interceptor:</b> perfil boost+sustain; <b>navegación proporcional 3D</b> <code>a=N·V_c·(ω×r̂)</code>;
+        saturación lateral; espoleta contra segmento; <code>P_k = R·e^(−(d/σ_k)²)</code>.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">08 · Estados</div>
+  <h1>Máquina de estados + re-enganche</h1>
+  <p class="num" style="font-size:2.3vh;line-height:1.7">
+    No detectada → Rastreada → Evaluada (inocua | letal) → Enganchada → Neutralizada / Impacto</p>
+  <ul>
+    <li>Re-enganche tras fallo: <code>ENGANCHADA → EVALUADA_LETAL</code>, hasta <code>n_max</code>.</li>
+    <li>Caída al mar / fuera de zona → <code>FALLIDA</code>.</li>
+    <li>Impacto → buque fuera de servicio. La amenaza no se borra en silencio.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">09 · Ambiente</div>
+  <h1>Determinista + estocástico</h1>
+  <div class="two">
+    <div><h2>Determinista</h2><ul><li><code>g</code>, <code>ρ(h)</code> ISA</li><li>horizonte</li><li>dirección viento</li><li>altura de señal</li></ul></div>
+    <div><h2>Aleatorio</h2><ul><li>oleaje <code>SS</code></li><li>viento OU + ráfagas</li><li>clutter</li><li>ruido medición</li><li>dispersión puntería</li><li>detección Bernoulli</li><li>señuelos</li><li><code>P_k</code></li></ul></div>
+  </div>
+  <p class="small">Distribuciones declaradas. Semilla maestra <code>S=2026</code>. <b>Modo determinista seleccionable</b> sin consumir azar. Misma semilla, misma corrida.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">10 · Validación</div>
+  <h1>Contra solución analítica. No “se ve bien”.</h1>
+  <table>
+    <tr><th>Caso</th><th>Comparación</th><th>Resultado</th></tr>
+    <tr><td>Vacío</td><td>r(t)=r₀+v₀t−½gt²</td><td class="num">error ≈ 10⁻¹¹ m</td></tr>
+    <tr><td>Arrastre lineal</td><td>v=v₀e^(−kt)+(g/k)(e^(−kt)−1)</td><td class="num">orden ≈ 4.0</td></tr>
+    <tr><td>Arrastre cuadrático</td><td>halving |x(Δt)−x(Δt/2)|/15</td><td class="num">orden ≈ 4.0</td></tr>
+    <tr><td>Euler explícito</td><td>mismo vacío, Δt=0.05 s</td><td class="num">error 9.80665 m</td></tr>
+  </table>
+  <p class="small"><b>Δt justificado:</b> error de truncamiento ≪ dispersión (~80 m), ruido (~25 m), espoleta (18 m). No depende del resultado. Reproducible con semilla.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">11 · Monte Carlo</div>
+  <h1>N = 200 por nivel. IC Wilson 95 %.</h1>
+  <table>
+    <tr><th>N<sub>a</sub></th><th>N</th><th>Supervivencia</th><th>IC 95 %</th></tr>
+    <tr><td>5</td><td>200</td><td class="num">95.0 %</td><td class="num">[91.0, 97.3]</td></tr>
+    <tr><td>10</td><td>200</td><td class="num">80.5 %</td><td class="num">[74.5, 85.4]</td></tr>
+    <tr><td>20</td><td>200</td><td class="num">43.0 %</td><td class="num">[36.3, 49.9]</td></tr>
+  </table>
+  <p class="small">Mismo motor. Δt=0.05 s. Semilla 2026. Comparación con corrida determinista: 5:OK / 10:HIT / 20:HIT.
+     <b>Sensibilidad</b> a estado de mar y viento (N_a=10, 50 corridas/punto). Web Worker. CSV.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">12 · Análisis</div>
+  <h1>Por qué cambia la supervivencia</h1>
+  <ul>
+    <li><b>Determinista vs estocástico:</b> sin azar, una corrida no muestra cola. Con azar, detección, puntería, clutter, viento y P_k producen dispersión; el intervalo lo mide.</li>
+    <li><b>Saturación:</b> sube <code>N_a</code>, cae la supervivencia. El cuello es <code>N_c</code>, <code>n_int</code>, <code>L</code>, ventana TTI, <code>n_max</code>, <code>R</code>.</li>
+    <li><b>Ambiente:</b> mar sube clutter (baja detección); viento mueve la balística y la predicción. Cifras en el informe.</li>
+    <li><b>Con saturación N_a=20:</b> ~43 %. Sin azar, una corrida puede decir “impacto” aunque la media estocástica sea alta.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">13 · Reproducibilidad + IA</div>
+  <h1>Semilla. Modo determinista. Declaración.</h1>
+  <ul>
+    <li>xorshift sembrado. Todas las aleatorias derivan de <code>S</code>. Monte Carlo deriva semilla por corrida.</li>
+    <li>Parámetros sin recompilar. CSV de bitácora y Monte Carlo. CLI offline.</li>
+    <li><b>Uso de IA declarado:</b> desarrollo asistido; modelo, parámetros, resultados y redacción verificados con pruebas ejecutables (analítica, halving, MC). Los autores responden por todo.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">14 · Conclusiones</div>
+  <h1>Lo que queda claro</h1>
+  <ul>
+    <li>La defensa no es detectar. Es llegar a tiempo con canal, inventario y probabilidad.</li>
+    <li>RK4 con Δt fijo y arrastre real es estable y verificable. El fuze contra segmento no se salta.</li>
+    <li>La saturación se mide con números, no con intuición. <code>N_a=5/10/20</code> + IC.</li>
+    <li>Un solo HTML reproducible + informe riguroso + sustentación individual.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">15 · Referencias</div>
+  <h1>APA</h1>
+  <p class="small">Zarchan (2018) Tactical and strategic missile guidance · Grewal &amp; Andrews (2015) Kalman ·
+     Swerling (1954) · Barton &amp; Ward (1985) · Bowles (1963) · ICAO (1976) ISA · U.S. Standard Atmosphere (1976) ·
+     Wilson (1927) · Robert &amp; Casella (2004) · Rubinstein &amp; Kroese (2017) · Stoer &amp; Bulirsch (2002) ·
+     Bender &amp; Orszag (1999) · Uhlenbeck &amp; Ornstein (1930) · Knuth (1997) · Three.js (r187).</p>
+  <p class="small muted">Detalle en el informe PDF §12. Logo UPTC conforme manual de identidad.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Sustentación</div>
+  <h1>Preguntas</h1>
+  <p>Cualquier ecuación, variable, transición. Y la ubicación en el código.</p>
+  <p class="muted small">← → navegar · Esc · inicio/ fin</p>
+  <p style="margin-top:3vh"><b>Gracias.</b></p>
+</section>
+
+<div class="footer" id="foot"></div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];let i=0;
+  const prog=document.getElementById('prog');const foot=document.getElementById('foot');
+  function show(n){i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    prog.style.width=((i+1)/slides.length*100)+'%';
+    foot.textContent=(i+1)+' / '+slides.length;}
+  window.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')show(i+1);
+    else if(e.key==='ArrowLeft'||e.key==='PageUp')show(i-1);
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);});
+  show(0);
+</script>
+</body></html>
