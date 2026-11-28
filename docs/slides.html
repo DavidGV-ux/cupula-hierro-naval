@@ -24,12 +24,12 @@
   code { font-family: ui-monospace,Menlo,Consolas,monospace; font-size:.85em; background:#f2f5f7; padding:0 3px; border-radius:4px; }
   .num { font-variant-numeric:tabular-nums; font-family:ui-monospace,Menlo,Consolas,monospace; }
   .big { font-size:5vh; color:var(--cyan); margin:.4vh 0; }
-  img.logo { height:9vh; margin-bottom:2vh; }
+  img.logo { height:9vh; width:auto; max-width:100%; object-fit:contain; object-position:left center; margin-bottom:2vh; }
   .footer { position:fixed; bottom:1.2vh; right:2vw; font-size:1.5vh; color:var(--muted); }
   .progress { position:fixed; top:0; left:0; height:3px; background:var(--cyan); transition:width .15s; }
   @page { size: 297mm 167mm; margin:0; }
   @media print { html,body { background:#fff; } .slide { display:flex !important; width:297mm; height:167mm; page-break-after:always; border:0; }
-    .footer,.progress { display:none; } }
+    .footer,.progress { display:none; } img.logo { height:15mm; width:auto; max-width:100%; object-fit:contain; object-position:left center; } }
 </style></head><body>
 <div class="progress" id="prog"></div>
 
