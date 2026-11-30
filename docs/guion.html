@@ -1,130 +1,91 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Guion · Cúpula de Hierro Naval</title>
+<title>Guion sencillo · Cúpula de Hierro Naval</title>
 <style>
   :root{--ink:#10202b;--muted:#5a6a76;--line:#d7e0e6;--cyan:#1f6f8b;}
   *{box-sizing:border-box;}
-  html,body{margin:0;background:#fff;color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.5;}
-  .page{max-width:760px;margin:0 auto;padding:26px 30px;}
-  .kicker{font-size:9pt;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);font-family:system-ui,sans-serif;}
+  html,body{margin:0;background:#fff;color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55;}
+  .page{max-width:720px;margin:0 auto;padding:26px 30px;}
+  .kicker{font-size:9pt;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-family:system-ui,sans-serif;}
   h1{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:20pt;color:#123c4f;margin:.2em 0 .4em;line-height:1.2;}
-  h2{font-family:system-ui,sans-serif;font-size:12pt;color:#123c4f;margin:1.1em 0 .3em;border-bottom:1px solid var(--line);padding-bottom:.18em;}
-  p,li{font-size:10.5pt;margin:.32em 0;}
-  ul,ol{margin:.3em 0;padding-left:1.4em;}li{margin:.35em 0;}
+  h2{font-family:system-ui,sans-serif;font-size:12.5pt;color:#123c4f;margin:1.15em 0 .3em;border-bottom:1px solid var(--line);padding-bottom:.18em;}
+  p,li{font-size:11pt;margin:.34em 0;}
+  ul,ol{margin:.3em 0;padding-left:1.4em;}li{margin:.4em 0;}
   .meta{font-family:system-ui,sans-serif;font-size:9pt;color:var(--muted);margin:.2em 0 .8em;}
-  table{width:100%;border-collapse:collapse;margin:.5em 0;font-size:9.5pt;font-family:system-ui,sans-serif;}
-  th{background:#e8f1f5;text-align:left;padding:4px 6px;border:1px solid var(--line);color:#123c4f;}
-  td{padding:4px 6px;border:1px solid var(--line);vertical-align:top;}
-  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;background:#f2f5f7;padding:0 3px;border-radius:4px;}
+  .say{margin:.25em 0;}
+  .note{background:#f4f7f9;border-left:3px solid var(--cyan);padding:.5em .8em;margin:.6em 0;font-size:10pt;}
   .cue{color:var(--muted);font-style:italic;font-size:9.5pt;}
-  .say{margin:.2em 0;}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;background:#f2f5f7;padding:0 3px;border-radius:4px;}
   .logo{height:26px;width:auto;object-fit:contain;float:right;margin:0 0 8px 12px;}
-  @page{size:A4;margin:14mm;}
+  @page{size:A4;margin:15mm;}
   @media print{.page{max-width:none;padding:0;}h2{page-break-after:avoid;}}
 </style></head><body><div class="page">
 
 <img class="logo" src="uptc-logo.png" alt="UPTC"/>
-<div class="kicker">Guion corto · sustentación ~15 min · humanizado con humanizer-mit</div>
+<div class="kicker">Guion sencillo · ~15 min · humanizado con humanizer-mit</div>
 <h1>Cúpula de Hierro Naval</h1>
 <p class="meta">David Stiventh Galvis Vergara · Ingeniería de Sistemas y Computación · código 202222763 · Simulación de Computadores · UPTC</p>
-<p class="cue">No leas la diapositiva. Di la idea, luego la cifra. Cada bloque cabe en los segundos indicados. Código entre paréntesis es dónde se ve.</p>
+<p class="cue">No leas la diapositiva. Di la idea con tus palabras. Primero explica qué es, para qué sirve y cómo se usa; después muestra la demo.</p>
 
-<h2>0. Cómo reparto los 15 minutos</h2>
-<table><tr><th>Bloque</th><th>Tiempo</th><th>Diapositivas</th></tr>
-<tr><td>Apertura + entrega</td><td>1.5 min</td><td>1–3</td></tr>
-<tr><td>Arquitectura + modelo</td><td>2.5 min</td><td>4–6</td></tr>
-<tr><td>Ataque + saturación</td><td>1.5 min</td><td>6–8</td></tr>
-<tr><td>Defensa + estados + ambiente</td><td>3 min</td><td>7–9</td></tr>
-<tr><td>Validación + Monte Carlo + análisis</td><td>3 min</td><td>10–12</td></tr>
-<tr><td>Reproducibilidad + IA + conclusión + preguntas</td><td>2.5 min</td><td>13–17</td></tr></table>
-
-<h2>1. Apertura</h2>
+<h2>Apertura</h2>
 <p class="say">“Buenas tardes. Soy David Stiventh Galvis Vergara, estudiante de Ingeniería de Sistemas y Computación, código 202222763. Este es mi taller final de Simulación de Computadores.”</p>
-<p>Trabajo: <b>Cúpula de Hierro Naval</b>. Un destructor con radar, control de fuego e interceptores contra una salva. La pregunta no es si detecta. Es si la respuesta llega a tiempo cuando todo llega junto. (<code>src/sim/engine.js</code>)</p>
-<p>La saturación no la pongo a mano. Sale de <code>N_a</code> y <code>Δt_a</code>. (<code>src/sim/threat.js</code>)</p>
 
-<h2>2. Qué entrego</h2>
-<p>Tres cosas. <b>Ejecutable</b>: un solo HTML, sin IDE ni red, más enlace web. <b>Informe PDF</b> con modelo, validación y Monte Carlo. <b>Sustentación</b>: demo en vivo más preguntas. Hoy estoy en la sustentación. (<code>ENTREGA/</code>)</p>
-<p>La nota suma: aplicativo, documento, sustentación. El ejecutable y el documento se entregan juntos. Sin ejecutable funcional y sin documento no se califica. Mantengo el enlace activo hasta acá.</p>
+<h2>Qué hace</h2>
+<p>Es un programa <b>3D</b> que simula un barco defendiéndose de misiles. No es un video pregrabado. El programa calcula todo: dónde está cada misil, si el radar lo ve, si conviene disparar, si un interceptor lo alcanza, y si el barco recibe un impacto.</p>
+<p>Hay dos tipos de misiles: los que caen desde arriba (<b>balísticos</b>) y los que vuelan bajito sobre el mar (<b>rasantes</b>). Llegan varios a la vez. El programa muestra cada uno con su estado.</p>
 
-<h2>3. Cómo se ejecuta</h2>
+<h2>Para qué sirve</h2>
+<p>Sirve para estudiar si una defensa llega a tiempo. La pregunta real no es “¿el radar lo ve?”, sino “¿llegamos a disparar antes de que llegue el misil?”.</p>
+<p>Cuando llegan muchos misiles juntos, se llena todo. No alcanzan los canales de fuego, no hay interceptores, o no queda tiempo. Eso se llama <b>saturación</b>. El programa deja medirla: cambiar cuántos misiles hay (<code>N_a</code>) y cada cuánto llegan (<code>Δt_a</code>).</p>
+<p>Sirve para entender una decisión de defensa sin salir al mar ni recompilar. Cambias parámetros, aplicas, y vuelves a correr. También sirve para reportar resultados con números, no con sensaciones.</p>
+
+<h2>Cómo funciona, paso a paso</h2>
+<ol>
+  <li><b>Empieza la salva.</b> Salen <code>N_a</code> misiles, separados <code>Δt_a</code>. Balísticos y rasantes. Algunos pueden ser señuelos.</li>
+  <li><b>Vuela el misil.</b> No se dibuja una línea fija. El programa avanza en pequeños pasos de tiempo, con gravedad, resistencia del aire, viento y altura. (Por dentro usa un método llamado RK4; no hace falta leerlo para exponer.)</li>
+  <li><b>El radar barre.</b> Revisa si el misil está dentro del alcance y del horizonte. Puede detectarlo o no. El mar puede generar ruido.</li>
+  <li><b>Se sigue la pista.</b> Guarda posición y velocidad. Estima dónde va a caer. Calcula el tiempo que le queda.</li>
+  <li><b>Se decide si es peligroso.</b> Si el punto de caída está cerca del barco, es letal. Si no, se marca inocua.</li>
+  <li><b>Se dispara si conviene.</b> Solo si hay tiempo, canal libre y un interceptor disponible. Hay un pequeño retraso antes de disparar.</li>
+  <li><b>El interceptor persigue.</b> Se ajusta mientras vuela. Se acerca al misil.</li>
+  <li><b>La espoleta explota cerca.</b> Si queda lo suficientemente cerca, cuenta como abatido, pero hay cierta probabilidad de fallo.</li>
+  <li><b>Si falla, reintenta.</b> Puede volver a disparar, hasta un límite. Si no, el misil sigue.</li>
+  <li><b>Termina la corrida.</b> Misil abatido, misil cae al mar, o misil toca el barco. El barco queda a salvo o fuera de servicio.</li>
+</ol>
+
+<h2>Estados simples</h2>
+<p>Cada misil cambia de estado. No se salta pasos en silencio.</p>
 <ul>
-  <li><b>Local:</b> doble clic en <code>ENTREGA/CupulaDeHierroNaval.html</code>. No hace falta instalar nada. Requisito real: navegador con WebGL 2.</li>
-  <li><b>Web:</b> el enlace AWS. Abre y arranca. No usa red para funcionar; sirve archivos estáticos.</li>
-  <li><b>Fuente:</b> repo <code>cupula-hierro-naval</code> y <code>ENTREGA/fuente.zip</code>. LEEME dice requisitos, pasos y corrida de ejemplo.</li>
-  <li><b>Reconstruir:</b> <code>npm ci</code>, <code>npm run build</code>. Monte Carlo + informe: <code>npm run mc && npm run doc</code>.</li>
-</ul>
-<p>Por qué un solo HTML: no rompe con rutas, no necesita servidor, se puede abrir en una máquina limpia. Todo va inline. (<code>vite-plugin-singlefile</code>)</p>
-
-<h2>4. Arquitectura</h2>
-<p>El motor es propio. La única fuente de verdad es <code>src/sim/</code>. La vista 3D solo lee. El Monte Carlo y la validación usan el mismo motor. Por eso el número que ves en pantalla es el mismo que sale en CSV y en el informe. (<code>src/sim/engine.js</code>)</p>
-<ul>
-  <li><code>ballistics.js</code> RK4 + arrastre. <code>threat.js</code> amenazas + estados. <code>radar.js</code>. <code>firecontrol.js</code>.</li>
-  <li><code>environment.js</code> + <code>rng.js</code> + <code>atmosphere.js</code>. <code>montecarlo.js</code> + <code>mc.worker.js</code>.</li>
-  <li><code>render/</code> Three.js, océano shader, buque, efectos, radar. Sin modelos externos.</li>
-</ul>
-
-<h2>5. Modelo: paso a paso</h2>
-<p>Punto 3-DOF, SI. <code>dr/dt = v</code>. <code>dv/dt = −gĵ − (ρ C_d A / 2m)·|v−w|·(v−w)</code>. Gravedad <code>g=9.80665</code>. Arrastre cuadrático. Viento. Densidad ISA exacta <code>ρ(h)</code>. (<code>src/sim/ballistics.js</code>, <code>src/sim/atmosphere.js</code>)</p>
-<p><b>RK4 paso fijo.</b> Δt = 0.02 s en vivo, 0.05 s en Monte Carlo. No uso Euler. Si el paso cambiara, el resultado no debería moverse; lo compruebo. Hay substepping para no perder eventos. (<code>rk4Step</code>, <code>integrateFixed</code>)</p>
-
-<h2>6. Ataque</h2>
-<p><b>Dos tipos, no uno.</b> Balístico no guiado, con solver de ángulo de tiro, a 15–24 km. Rasante, 8–18 m, 285–320 m/s, a 26–34 km. Señuelos. (<code>threat.js</code>, <code>solverAngle</code>)</p>
-<p><code>N_a</code> amenazas separadas <code>Δt_a</code>. Tiempos <code>t_k = t_0 + k·Δt_a</code>. Cuando <code>N_a·Δt_a⁻¹ &gt; N_c</code>, se forman colas. Si el TTI no entra en ventana, se aborta. Si no hay canal ni inventario, no se dispara.</p>
-
-<h2>7. Defensa</h2>
-<p><b>Radar:</b> horizonte <code>4.12(√h_r+√h_t)</code> km. Swerling I <code>P_d=P_fa^(1/(1+SNR))</code>. Barrido. Capacidad <code>N_max</code>. Clutter. Ruido. Filtro α-β + predicción. (<code>radar.js</code>)</p>
-<p><b>Control de fuego:</b> latencia <code>L</code>. Ventana <code>TTI_min ≤ TTI ≤ TTI_max</code>. <code>N_c</code> canales. <code>n_int</code> inventario. <code>n_max</code> intentos. PIP por shooting. (<code>firecontrol.js</code>)</p>
-<p><b>Interceptor:</b> boost + sustain. <b>Navegación proporcional 3D</b> <code>a=N·V_c·(ω×r̂)</code>, saturada. Espoleta contra segmento, no punto. <code>P_k = R·e^(−(d/σ_k)²)</code>. Compensa gravedad. (<code>Interceptor</code>)</p>
-
-<h2>8. Máquina de estados</h2>
-<p>No detectada → Rastreada → Evaluada, inocua o letal → Enganchada → Neutralizada o Impacto. Re-enganche tras fallo. Caída al mar o fuera de zona → fallida. La amenaza no se borra en silencio. Impacto → buque fuera de servicio. (<code>STATES</code>, <code>setState</code>)</p>
-<p>El flujo de decisión es claro: lanzamiento, propagación, barrido, pista, evaluación, designación, intercepción, resolución. (<code>FLOW</code>, <code>update</code>)</p>
-
-<h2>9. Ambiente</h2>
-<p><b>Determinista:</b> <code>g</code>, <code>ρ(h)</code> ISA, horizonte, dirección viento, presión/temperatura, altura de señal. <b>Aleatorio:</b> oleaje, fase/amplitud ola, viento OU + ráfagas, clutter, ruido medición, dispersión puntería, detección Bernoulli, señuelos, <code>P_k</code>. Distribuciones declaradas. (<code>environment.js</code>)</p>
-<p><b>Semilla maestra.</b> xorshift. Modo determinista seleccionable: apaga sorteos sin consumir números. Misma semilla, misma corrida. (<code>rng.js</code>)</p>
-
-<h2>10. Validación determinista</h2>
-<p>No digo “se ve bien”. Comparo con solución cerrada.</p>
-<table><tr><th>Caso</th><th>Comparación</th><th>Resultado</th></tr>
-<tr><td>Vacío</td><td>r=r₀+v₀t−½gt²</td><td>error ~10⁻¹¹ m</td></tr>
-<tr><td>Arrastre lineal</td><td>solución analítica</td><td>orden ≈ 4.0</td></tr>
-<tr><td>Cuadrático</td><td>halving</td><td>orden ≈ 4.0</td></tr>
-<tr><td>Euler</td><td>mismo vacío, Δt=0.05 s</td><td>9.80665 m</td></tr></table>
-<p>Δt justificado: truncamiento muy por debajo de dispersión ~80 m, ruido ~25 m, espoleta 18 m. <code>runValidation</code>, <code>node tools/test-sim.mjs</code>.</p>
-
-<h2>11. Monte Carlo</h2>
-<p>Mismo motor. <code>N=200</code> por nivel. Δt=0.05 s. Semilla 2026. Semillas por corrida. Supervivencia = no destruido. IC Wilson 95 %. Worker. CSV. <code>montecarlo.js</code>, <code>mc.worker.js</code>.</p>
-<table><tr><th>N_a</th><th>N</th><th>Supervivencia</th><th>IC 95 %</th></tr>
-<tr><td>5</td><td>200</td><td>95.0 %</td><td>[91.0, 97.3]</td></tr>
-<tr><td>10</td><td>200</td><td>80.5 %</td><td>[74.5, 85.4]</td></tr>
-<tr><td>20</td><td>200</td><td>43.0 %</td><td>[36.3, 49.9]</td></tr></table>
-<p>Comparación determinista: 5 OK, 10 impacto, 20 impacto. Sensibilidad a mar y viento. <code>docs/results.json</code>.</p>
-
-<h2>12. Análisis: por qué cambia</h2>
-<ul>
-  <li><b>Determinista vs estocástico:</b> sin azar, una corrida no muestra cola. Con azar, detección, puntería, clutter, viento y <code>P_k</code> abren dispersión; el intervalo la mide. No comparo una corrida con una media.</li>
-  <li><b>Saturación:</b> más <code>N_a</code>, menos supervivencia. El cuello es <code>N_c</code>, <code>n_int</code>, <code>L</code>, ventana TTI, <code>n_max</code>, <code>R</code>. Con <code>N_a=20</code>, ~43 %.</li>
-  <li><b>Ambiente:</b> mar sube clutter, baja detección; viento perturba balística y predicción.</li>
+  <li><b>No detectada</b> → <b>Rastreada</b> → <b>Evaluada</b> (inocua o peligrosa) → <b>Enganchada</b> → <b>Neutralizada</b> o <b>Impacto</b>.</li>
+  <li>Si el interceptor falla, vuelve a intentar. Si cae al mar o sale de zona, queda <b>fallida</b>. Si toca el barco, <b>impacto</b>.</li>
 </ul>
 
-<h2>13. Reproducibilidad + uso de IA</h2>
-<p>Semilla, modo determinista, CLI offline, <code>results.json</code>, CSV. <b>Uso de IA declarado.</b> Asistencia para código, revisión física, redacción, figuras. Modelo, parámetros, resultados y conclusiones verificados con pruebas ejecutables. Informe humanizado con <code>humanizer-mit</code>. Respondo por todo lo entregado, incluida la sustentación. (<code>AI_DECLARATION</code>)</p>
+<h2>Ambiente</h2>
+<p>No todo es perfecto. El mar puede moverse. Hay viento. El radar puede fallar. El misil puede desviarse. Pero el programa usa una <b>semilla</b>: misma semilla, misma corrida. También tiene <b>modo sin azar</b> para repetir exactamente.</p>
 
-<h2>14. Conclusión</h2>
-<p>Detectar no es suficiente. Hay que llegar con canal, inventario, ventana y probabilidad. RK4 con paso fijo y arrastre real es estable y verificable. El fuze contra segmento no se salta. La saturación se mide con números. Un solo HTML reproducible + informe riguroso + sustentación individual.</p>
+<h2>Cómo se comprueba</h2>
+<p>No se dice “se ve bien”. Se compara con cálculos conocidos. Un tiro sin resistencia tiene una respuesta matemática; el programa da error muy pequeño. Después se corren muchas veces.</p>
+<p><b>Monte Carlo:</b> el programa corre cientos de corridas y reporta qué porcentaje sobrevive, con un rango de incertidumbre. Con más misiles a la vez, la supervivencia baja. No se presenta una sola corrida como si fuera siempre igual.</p>
 
-<h2>15. Cierre</h2>
-<p class="say">“Esto está en un solo HTML, en el enlace, en el repo y en ENTREGA. Informe PDF, diapositivas, LEEME, fuente. Preguntas.”</p>
-<p class="cue">No cierres con gracias solo. Abre preguntas. Cualquier ecuación, variable, transición. Y dónde está en código.</p>
-
-<h2>Anexo breve · dónde está cada cosa</h2>
+<h2>Cómo se usa</h2>
+<p class="say">“Abres un solo archivo HTML. No necesitas instalar nada. Necesitas un navegador con gráficos 3D. También hay un enlace web.”</p>
 <ul>
-  <li><code>engine.js</code> orquesta. <code>threat.js</code> estados. <code>radar.js</code> detección. <code>firecontrol.js</code> TTI/PIP/PN/espoleta.</li>
-  <li><code>ballistics.js</code> RK4 + validación. <code>atmosphere.js</code> ISA + horizonte. <code>environment.js</code> + <code>rng.js</code> ambiente + semilla.</li>
-  <li><code>montecarlo.js</code> + <code>mc.worker.js</code>. <code>data/model.js</code> 48 variables + ecuaciones + supuestos + IA. <code>render/world.js</code> 3D. <code>LEEME.md</code>.</li>
+  <li><b>Abrir:</b> <code>ENTREGA/CupulaDeHierroNaval.html</code>, doble clic. No se necesita IDE ni internet.</li>
+  <li><b>Empezar:</b> botón <b>Iniciar simulación</b>. Puedes pausar, acelerar, reiniciar, cambiar cámara.</li>
+  <li><b>Cambiar:</b> número de misiles, separación, mezcla, mar, viento, hora del día, semilla, y ajustes avanzados. Pulsar <b>Aplicar y reiniciar</b>.</li>
+  <li><b>Ver:</b> lista de amenazas, estado, bitácora, inspector. Cambiar calidad gráfica y día/noche.</li>
+  <li><b>Probar:</b> <b>Validación</b>, <b>Monte Carlo</b>, <b>Modelo</b>. Exportar CSV.</li>
+  <li><b>Reconstruir:</b> con Node, <code>npm ci</code> y <code>npm run build</code>. LEEME tiene todos los pasos. Fuente incluida.</li>
 </ul>
+
+<h2>Demo</h2>
+<p class="say">“Ahora lo abro. Arranco. Veo el barco, el radar barriendo, los misiles entrando. Cambio cuántos misiles hay y vuelvo a correr. Si llegan pocos, suele sobrar defensa. Si llegan muchos juntos, se llena y baja la supervivencia.”</p>
+
+<h2>Cierre</h2>
+<p>La gracia no es tener una escena bonita. Es que <b>todo sale de cálculos reproducibles</b>, con reglas claras, y con números para responder: ¿qué hace? ¿para qué? ¿cómo? ¿sirve la defensa cuando viene todo junto?</p>
+<p class="say">“Está en un solo HTML, en el enlace, en el repo, en ENTREGA. Informe, diapositivas, este guion, LEEME, fuente. Preguntas.”</p>
+
+<div class="note">Dónde está en código, solo para saber dónde mirar si preguntan: <code>src/sim/engine.js</code> (todo junto), <code>threat.js</code> (misil + estados), <code>ballistics.js</code> (vuelo + validación), <code>radar.js</code> (detección), <code>firecontrol.js</code> (disparo), <code>environment.js</code> (ambiente + azar), <code>montecarlo.js</code> (muchas corridas), <code>render/world.js</code> (3D).</div>
 
 </div></body></html>
