@@ -27,7 +27,7 @@ Probado en Chrome headless WebGL2.
 ### B. Paquete de entrega
 - `ENTREGA/CupulaDeHierroNaval.html`
 - `ENTREGA/documento.pdf`
-- `ENTREGA/slides.html` + `ENTREGA/presentacion.pdf`
+- `ENTREGA/slides.html` + `ENTREGA/presentacion.pdf`, `ENTREGA/guion.pdf`
 - `ENTREGA/LEEME.md`
 - `ENTREGA/fuente.zip`
 - `ENTREGA/results.json`, `ENTREGA/report.html`
@@ -97,7 +97,7 @@ Monte Carlo `N_a=5,10,20`, `N≥100`, semilla base, `hashSeed(baseSeed,level,r,k
 
 **Sustentación S1–S4** (15 %): demo en vivo, dominio, interpretación, 15 min. 
 
-**Diapositivas:** `ENTREGA/slides.html` + `ENTREGA/presentacion.pdf`, `app/docs/slides.html`. 17 láminas. 
+**Diapositivas:** `ENTREGA/slides.html` + `ENTREGA/presentacion.pdf`, `app/docs/slides.html`. 17 láminas. **Guion PDF:** `ENTREGA/guion.pdf` + `app/docs/guion.pdf`, `app/docs/guion.html`. Humanizado. 
 **LEEME** este archivo. **Uso IA** declarado. **No plagio**. 
 
 ## Estructura de fuente
